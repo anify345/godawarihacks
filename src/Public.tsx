@@ -2,10 +2,11 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { ArrowDown, ArrowDownRight, ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronDown, CircleHelp, Clock3, Eye, EyeOff, FileText, Fingerprint, FolderOpen, Image, Link2, LockKeyhole, Menu, MessageSquare, ReceiptText, ScanSearch, ShieldCheck, X } from 'lucide-react'
 import { Link, Outlet, useLocation, useNavigate, useParams } from 'react-router'
 import { limitation, useStore } from './case-data'
+import { ThemeToggle, useTheme } from './theme'
 
 const police = 'https://cyberbureau.nepalpolice.gov.np/'
 const solid = 'inline-flex min-h-12 items-center justify-center gap-3 rounded-lg bg-moss px-5 py-3 text-sm font-extrabold text-[#1b2317] transition hover:bg-[#dbe6b1] active:scale-[.98]'
-const outline = 'inline-flex min-h-12 items-center justify-center gap-3 rounded-lg border border-white/20 bg-white/[.035] px-5 py-3 text-sm font-bold text-[#f2f1e9] transition hover:bg-white/10 active:scale-[.98]'
+const outline = 'inline-flex min-h-12 items-center justify-center gap-3 rounded-lg border border-hero-ink/25 bg-hero-ink/[.035] px-5 py-3 text-sm font-bold text-hero-ink transition hover:bg-hero-ink/10 active:scale-[.98]'
 const wrap = 'mx-auto w-full max-w-[1440px] px-6 sm:px-10 lg:px-[4.45%]'
 const eyebrow = 'font-mono text-xs font-medium uppercase tracking-[.17em]'
 export function Brand({ light = false }: { light?: boolean }) {
@@ -19,8 +20,11 @@ const glassHover = 'rounded-full border border-transparent px-3 transition-[back
 export function PublicLayout() {
   const location = useLocation()
   const [menu, setMenu] = useState(false)
+  const { mode } = useTheme()
   const { pathname, hash } = location
   const intro = pathname === '/'
+  const lightNav = intro && mode === 'light'
+  const hover = lightNav ? 'rounded-full border border-transparent px-3 transition-colors hover:border-line hover:bg-soft focus-visible:bg-soft' : glassHover
   useEffect(() => {
     setMenu(false)
     const frame = requestAnimationFrame(() => {
@@ -31,16 +35,20 @@ export function PublicLayout() {
   }, [pathname, hash])
   return <>
     <header className={`${wrap} absolute inset-x-0 top-0 z-40 pt-4 sm:pt-6`}>
-      <div className={`relative flex min-h-[70px] items-center justify-between border border-[#a5b393]/18 px-3 text-[#f0f0e9] backdrop-blur-xl sm:px-5 ${intro ? 'rounded-[30px] bg-[linear-gradient(155deg,#f0ffe018,#f0ffe007_48%,#e4f6cd12)] shadow-[inset_0_1px_0_#e9f3de26,0_12px_35px_#0003] transition-[border-color,box-shadow] duration-200 hover:border-[#d7e5c0]/32 hover:shadow-[inset_0_1px_0_#e9f3de40,0_14px_38px_#0004]' : 'rounded-[16px] bg-[#252b24]/80 shadow-[0_12px_35px_#0003]'}`}>
-        <Brand light />
-        <nav aria-label="Public navigation" className={`hidden items-center lg:flex ${intro ? 'gap-1.5' : 'gap-9'}`}>{publicLinks.map(([label, url]) => <Link key={label} aria-current={`${pathname}${hash}` === url ? 'page' : undefined} to={url} className={`inline-flex min-h-11 items-center text-sm font-bold transition hover:text-white ${intro ? glassHover : ''} ${`${pathname}${hash}` === url ? 'text-moss' : 'text-[#c6cbc0]'}`}>{label}</Link>)}</nav>
+      <div className={`relative flex min-h-[70px] items-center justify-between border px-3 backdrop-blur-xl sm:px-5 ${lightNav ? 'rounded-[30px] border-control-line/55 bg-panel/80 text-ink shadow-[inset_0_1px_0_#fff9,0_6px_20px_#1c261b14]' : intro ? 'rounded-[30px] border-[#a5b393]/18 bg-[linear-gradient(155deg,#f0ffe018,#f0ffe007_48%,#e4f6cd12)] text-[#f0f0e9] shadow-[inset_0_1px_0_#e9f3de26,0_12px_35px_#0003] transition-[border-color,box-shadow] duration-200 hover:border-[#d7e5c0]/32 hover:shadow-[inset_0_1px_0_#e9f3de40,0_14px_38px_#0004]' : 'rounded-[16px] border-[#a5b393]/18 bg-[#252b24]/80 text-[#f0f0e9] shadow-[0_12px_35px_#0003]'}`}>
+        <Brand light={!lightNav} />
+        <nav aria-label="Public navigation" className={`hidden items-center lg:flex ${intro ? 'gap-1.5' : 'gap-9'}`}>{publicLinks.map(([label, url]) => {
+          const current = `${pathname}${hash}` === url
+          return <Link key={label} aria-current={current ? 'page' : undefined} to={url} className={`inline-flex min-h-11 items-center text-sm font-bold ${intro ? hover : 'transition-colors'} ${lightNav ? (current ? 'bg-soft text-detail' : 'text-ink') : `hover:text-white ${current ? 'text-moss' : 'text-[#c6cbc0]'}`}`}>{label}</Link>
+        })}</nav>
         <div className="flex items-center gap-2 sm:gap-4">
-          <Link to="/auth/login" className={`hidden min-h-11 items-center text-sm font-bold sm:inline-flex ${intro ? glassHover : 'px-2'}`}>Sign In</Link>
+          <ThemeToggle />
+          <Link to="/auth/login" className={`hidden min-h-11 items-center text-sm font-bold sm:inline-flex ${intro ? hover : 'px-2'}`}>Sign In</Link>
           <Link to="/auth/register" className={`${solid} hidden min-h-11 py-2 sm:inline-flex ${intro ? 'rounded-full hover:shadow-[inset_0_1px_0_#fff8,0_4px_15px_#0003]' : ''}`}>Get Started <ArrowUpRight size={15} /></Link>
-          <button type="button" className={`grid size-11 place-items-center lg:hidden ${intro ? glassHover : 'rounded-lg'}`} aria-label={menu ? 'Close menu' : 'Open menu'} aria-expanded={menu} onClick={() => setMenu(!menu)}>{menu ? <X /> : <Menu />}</button>
+          <button type="button" className={`grid size-11 place-items-center lg:hidden ${intro ? hover : 'rounded-lg'}`} aria-label={menu ? 'Close menu' : 'Open menu'} aria-expanded={menu} onClick={() => setMenu(!menu)}>{menu ? <X /> : <Menu />}</button>
         </div>
-        {menu && <nav aria-label="Mobile navigation" className={`absolute inset-x-0 top-[calc(100%+8px)] grid border border-white/15 p-3 shadow-xl lg:hidden ${intro ? 'rounded-[24px] bg-[#242b23]/95 backdrop-blur-xl' : 'rounded-xl bg-[#242b23]'}`}>
-          {[...publicLinks, ['Sign In','/auth/login'], ['Get Started','/auth/register']].map(([label, url]) => <Link className={`flex min-h-11 items-center text-sm font-bold ${intro ? glassHover : 'rounded-md px-3 hover:bg-white/10'}`} key={label} to={url} onClick={() => setMenu(false)}>{label}</Link>)}
+        {menu && <nav aria-label="Mobile navigation" className={`absolute inset-x-0 top-[calc(100%+8px)] grid border p-3 shadow-xl lg:hidden ${lightNav ? 'rounded-[24px] border-line bg-panel' : intro ? 'rounded-[24px] border-white/15 bg-[#242b23]/95 backdrop-blur-xl' : 'rounded-xl border-white/15 bg-[#242b23]'}`}>
+          {[...publicLinks, ['Sign In','/auth/login'], ['Get Started','/auth/register']].map(([label, url]) => <Link className={`flex min-h-11 items-center text-sm font-bold ${intro ? hover : 'rounded-md px-3 hover:bg-white/10'}`} key={label} to={url} onClick={() => setMenu(false)}>{label}</Link>)}
         </nav>}
       </div>
     </header>
@@ -92,8 +100,8 @@ function Orbit({ phase }: { phase: number }) {
       <g fill="#d4deae"><circle cx="113" cy="237" r="3"/><circle cx="496" cy="111" r="3"/><circle cx="573" cy="377" r="3"/><circle cx="231" cy="452" r="2.5"/><circle cx="559" cy="211" r="2"/></g>
       <g stroke="#bdcba0" strokeOpacity=".64"><path d="M85 122v14m-7-7h14m491 280v14m-7-7h14M155 478v12m-6-6h12M573 90v12m-6-6h12"/><circle cx="113" cy="237" r="7"/><circle cx="573" cy="377" r="7"/></g>
     </svg>
-    <span className="absolute left-[10%] top-[30%] font-mono text-[12px] tracking-wide text-[#a6b297]">+</span>
-    <span className="absolute bottom-[13%] right-[13%] hidden font-mono text-xs tracking-[.13em] text-[#adb89e] sm:block">CASE RECORD</span>
+    <span className="absolute left-[10%] top-[30%] font-mono text-[12px] tracking-wide text-hero-muted">+</span>
+    <span className="absolute bottom-[13%] right-[13%] hidden font-mono text-xs tracking-[.13em] text-hero-muted sm:block">CASE RECORD</span>
     <div className="absolute left-[23%] top-[27%] w-[58%] border border-[#bacc9b]/40 bg-[linear-gradient(146deg,#59644edb,#292f27f5_50%,#272d23ed)] p-[3.1%] shadow-[0_26px_55px_#0008,inset_0_1px_1px_#e4f3bb26] backdrop-blur-xl" style={{ transform: `translate3d(0, ${sample(phase, [0, 3, -2, -3, -2, 0])}%, 0) rotate(${sample(phase, [-9, -13, -3, 0, 2, -2])}deg) scale(${sample(phase, [1, .94, 1.03, 1.06, 1.02, 1.08])})`, borderRadius: `${sample(phase, [14, 16, 21, 27, 19, 24])}px` }}>
       <div className="mb-[7%] flex items-center gap-2">
         <div className="grid size-8 shrink-0 place-items-center rounded-lg border border-[#bccaa2]/30 bg-[#c0cf9d]/10 text-moss sm:size-10"><FolderOpen className="size-4 sm:size-5" strokeWidth={1.6} /></div>
@@ -145,8 +153,8 @@ function Hero() {
   const index = Math.round(phase)
   const textX = sample(phase, [0, 5, 1, 7, 0, 4])
   const textY = sample(phase, [0, -42, 38, -38, 35, 0])
-  return <section ref={ref} aria-label="Introducing Scamtrace" className="relative bg-[#151a16] text-[#f3f3e9] min-[900px]:motion-safe:h-[365svh]">
-    <div className="relative isolate flex min-h-svh flex-col overflow-hidden bg-[radial-gradient(ellipse_at_76%_53%,#303a2a_0%,#1e261d_32%,#151a16_68%)] pt-[112px] min-[900px]:motion-safe:sticky min-[900px]:motion-safe:top-0">
+  return <section ref={ref} aria-label="Introducing Scamtrace" className="relative bg-hero text-hero-ink min-[900px]:motion-safe:h-[365svh]">
+    <div className="relative isolate flex min-h-svh flex-col overflow-hidden [background:var(--hero-background)] pt-[112px] min-[900px]:motion-safe:sticky min-[900px]:motion-safe:top-0">
       <div className={`${wrap} grid grow content-center items-center pb-4 min-[900px]:grid-cols-[1fr_1.05fr] min-[900px]:pb-6`}>
         <div className="relative z-10 min-w-0 pt-7 min-[900px]:pt-0" style={{ transform: `translate3d(${textX}%, ${textY}px, 0)` }}>
           <h1 className="sr-only">Every digital incident leaves evidence.</h1>
@@ -156,9 +164,9 @@ function Hero() {
               const opacity = weight ** 1.65
               const active = i === index
               return <div key={scene.label} aria-hidden={!active} className={`col-start-1 row-start-1 self-end ${i ? 'hidden min-[900px]:motion-safe:block' : ''} ${active ? '' : 'pointer-events-none select-none'}`} style={{ opacity, transform:`translate3d(${(1 - weight) * (i < phase ? -12 : 14)}px, ${(1 - weight) * (i < phase ? -27 : 28)}px, 0) scale(${.975 + weight * .025})`, transformOrigin:'left center' }}>
-                <div className={`${eyebrow} mb-5 inline-flex max-w-full items-center gap-2.5 rounded-full border border-[#a4b588]/25 bg-[#a4b588]/[.07] px-3.5 py-2 text-moss sm:mb-7`}><span className="size-1.5 shrink-0 rounded-full bg-[#bacb91]" />{scene.tag}</div>
-                <p aria-hidden={i === 0 || undefined} className="text-[clamp(2.85rem,8vw,4.65rem)] leading-[1.01] font-extrabold tracking-[-.064em] min-[900px]:text-[clamp(3.3rem,5.65vw,5.95rem)]">{scene.title.map((line, lineIndex) => <span key={line} className={`block ${lineIndex === scene.title.length - 1 ? 'text-moss' : ''}`}>{line}</span>)}</p>
-                <p className="mt-5 max-w-[410px] text-base leading-relaxed text-[#c9cdc0] sm:text-lg">{scene.desc}</p>
+                <div className={`${eyebrow} mb-5 inline-flex max-w-full items-center gap-2.5 rounded-full border border-hero-detail/25 bg-hero-detail/[.07] px-3.5 py-2 text-hero-detail sm:mb-7`}><span className="size-1.5 shrink-0 rounded-full bg-current" />{scene.tag}</div>
+                <p aria-hidden={i === 0 || undefined} className="text-[clamp(2.85rem,8vw,4.65rem)] leading-[1.01] font-extrabold tracking-[-.064em] min-[900px]:text-[clamp(3.3rem,5.65vw,5.95rem)]">{scene.title.map((line, lineIndex) => <span key={line} className={`block ${lineIndex === scene.title.length - 1 ? 'text-hero-detail' : ''}`}>{line}</span>)}</p>
+                <p className="mt-5 max-w-[410px] text-base leading-relaxed text-hero-muted sm:text-lg">{scene.desc}</p>
               </div>
             })}
           </div>
@@ -170,9 +178,9 @@ function Hero() {
         <Orbit phase={phase} />
       </div>
       <div className={`${wrap} relative z-10 pb-5`}>
-        <div className="flex items-center justify-between gap-4 border-t border-[#afbc9e]/20 pt-3">
-          <Link to="/#problem" aria-label="Skip to the next section" className="group inline-flex min-h-11 min-w-11 items-center gap-3 text-[#ccd4bf]"><span className="grid size-8 place-items-center rounded-full border border-[#a4b588]/35 transition group-hover:bg-white/10"><ArrowDown size={14} /></span><span className={`${eyebrow} hidden min-[375px]:inline`}>Scroll to explore</span></Link>
-          <div className="hidden items-center gap-3 min-[900px]:motion-safe:flex"><span className="font-mono text-xs text-[#c0cbb2]">{scenes[index].label}</span><span aria-hidden="true" className="flex items-center gap-1.5">{scenes.map((scene, i) => <span key={scene.label} className="h-1 w-3 rounded-full bg-moss" style={{ opacity:.24 + .76 * sceneWeight(phase, i), transform:`scaleX(${.68 + .32 * sceneWeight(phase, i)})` }} />)}</span></div>
+        <div className="flex items-center justify-between gap-4 border-t border-hero-detail/25 pt-3">
+          <Link to="/#problem" aria-label="Skip to the next section" className="group inline-flex min-h-11 min-w-11 items-center gap-3 text-hero-muted"><span className="grid size-8 place-items-center rounded-full border border-hero-detail/35 transition group-hover:bg-hero-detail/10"><ArrowDown size={14} /></span><span className={`${eyebrow} hidden min-[375px]:inline`}>Scroll to explore</span></Link>
+          <div className="hidden items-center gap-3 min-[900px]:motion-safe:flex"><span className="font-mono text-xs text-hero-muted">{scenes[index].label}</span><span aria-hidden="true" className="flex items-center gap-1.5">{scenes.map((scene, i) => <span key={scene.label} className="h-1 w-3 rounded-full bg-hero-detail" style={{ opacity:.24 + .76 * sceneWeight(phase, i), transform:`scaleX(${.68 + .32 * sceneWeight(phase, i)})` }} />)}</span></div>
         </div>
       </div>
     </div>
@@ -203,17 +211,17 @@ export function Home() {
     <Hero />
     <section id="problem" className={`${wrap} bg-paper py-16 sm:py-22`}>
       <SectionLabel label="The problem" />
-      <h2 className="mt-4 max-w-[780px] text-[clamp(2.15rem,4.5vw,4.25rem)] leading-[1.05] font-extrabold tracking-[-.055em]">When a digital scam happens, <span className="text-[#59664c]">evidence gets scattered.</span></h2>
-      <div className="mt-10 grid gap-4 md:grid-cols-3">{problems.map(({ Icon, title, text }) => <article key={title} className="rounded-2xl border border-[#dcded2] bg-[#faf9f4] p-6">
-        <Icon className="text-[#57664a]" strokeWidth={1.5} /><h3 className="mt-8 text-xl font-extrabold">{title}</h3><p className="mt-2 text-sm leading-relaxed text-muted">{text}</p>
+      <h2 className="mt-4 max-w-[780px] text-[clamp(2.15rem,4.5vw,4.25rem)] leading-[1.05] font-extrabold tracking-[-.055em]">When a digital scam happens, <span className="text-detail">evidence gets scattered.</span></h2>
+      <div className="mt-10 grid gap-4 md:grid-cols-3">{problems.map(({ Icon, title, text }) => <article key={title} className="rounded-2xl border border-line bg-panel p-6">
+        <Icon className="text-detail" strokeWidth={1.5} /><h3 className="mt-8 text-xl font-extrabold">{title}</h3><p className="mt-2 text-sm leading-relaxed text-muted">{text}</p>
       </article>)}</div>
     </section>
-    <section id="how" className="border-y border-[#d8ddce] bg-[#e5e8db]"><div className={`${wrap} grid gap-10 py-16 sm:py-22 lg:grid-cols-[.8fr_1.2fr]`}>
+    <section id="how" className="border-y border-line bg-soft"><div className={`${wrap} grid gap-10 py-16 sm:py-22 lg:grid-cols-[.8fr_1.2fr]`}>
       <div><SectionLabel label="How it works" /><h2 className="mt-4 max-w-lg text-4xl leading-[1.06] font-extrabold tracking-[-.055em] sm:text-6xl">A clear path from incident to report.</h2><p className="mt-5 max-w-sm leading-relaxed text-muted">Start with what you have. Add details as you remember them. You don't need to be a cybersecurity expert.</p><Link to="/auth/register" className={`${solid} mt-6`}>Get Started <ArrowUpRight size={16} /></Link></div>
-      <ol className="rounded-2xl border border-[#d5d9cc] bg-white/50 px-5 sm:px-7">{steps.map(([title, text]) => <li key={title} className="flex items-start gap-4 border-b border-[#d5d9cc] py-5 last:border-0"><span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-lg bg-[#d5dec4] text-[#3d4a34]"><span className="size-1.5 rounded-full bg-current" /></span><div><h3 className="font-extrabold">{title}</h3><p className="mt-1 text-sm text-muted">{text}</p></div></li>)}</ol>
+      <ol className="rounded-2xl border border-line bg-panel px-5 sm:px-7">{steps.map(([title, text]) => <li key={title} className="flex items-start gap-4 border-b border-line py-5 last:border-0"><span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-lg bg-selected text-selected-ink"><span className="size-1.5 rounded-full bg-current" /></span><div><h3 className="font-extrabold">{title}</h3><p className="mt-1 text-sm text-muted">{text}</p></div></li>)}</ol>
     </div></section>
     <section id="features" className={`${wrap} py-16 sm:py-22`}><SectionLabel label="Features" /><h2 className="mt-4 text-4xl font-extrabold tracking-[-.055em] sm:text-6xl">Everything stays together.</h2>
-      <div className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{features.map(({ Icon, title, text }) => <article key={title} className="rounded-2xl border border-[#dcded2] bg-[#faf9f4] p-6"><Icon className="text-[#57664a]" strokeWidth={1.5} /><h3 className="mt-5 text-xl font-extrabold">{title}</h3><p className="mt-2 text-sm leading-relaxed text-muted">{text}</p></article>)}</div>
+      <div className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{features.map(({ Icon, title, text }) => <article key={title} className="rounded-2xl border border-line bg-panel p-6"><Icon className="text-detail" strokeWidth={1.5} /><h3 className="mt-5 text-xl font-extrabold">{title}</h3><p className="mt-2 text-sm leading-relaxed text-muted">{text}</p></article>)}</div>
     </section>
     <section className="bg-[#252d23] text-[#f2f2e9]"><div className={`${wrap} grid gap-8 py-14 sm:grid-cols-[.85fr_1.15fr] sm:py-18`}><div><ShieldCheck className="mb-4 text-moss" size={32} strokeWidth={1.5} /><h2 className="text-4xl font-extrabold tracking-[-.05em]">Preserve, don’t alter.</h2></div><div className="space-y-4 leading-relaxed text-[#d7ddcf]"><p>SCAMTRACE keeps original files unchanged within the workspace and records an SHA-256 digest for each. The activity log tracks important actions but is not tamper-proof.</p><p>{limitation} This frontend demo keeps data in the current tab and does not enforce account-based access. Use sample information only.</p><Link to="/privacy" className="inline-flex min-h-11 items-center gap-2 font-bold text-moss">Read the privacy information <ArrowRight size={16} /></Link></div></div></section>
     <section className={`${wrap} py-16 text-center sm:py-22`}><h2 className="mx-auto max-w-3xl text-4xl leading-[1.07] font-extrabold tracking-[-.055em] sm:text-6xl">Don't let important evidence get lost.</h2><Link to="/auth/register" className={`${solid} mt-7`}>Create Your First Case <ArrowUpRight size={16} /></Link></section>
@@ -221,7 +229,7 @@ export function Home() {
   </main>
 }
 function SectionLabel({ label }: { label: string }) {
-  return <div className={`${eyebrow} flex items-center gap-2.5 text-[#46533d]`}><span aria-hidden="true" className="h-px w-6 bg-[#657859]" />{label}</div>
+  return <div className={`${eyebrow} flex items-center gap-2.5 text-detail`}><span aria-hidden="true" className="h-px w-6 bg-current" />{label}</div>
 }
 
 export function Auth() {
@@ -244,17 +252,17 @@ export function Auth() {
   return <main className="min-h-screen bg-[#20291f] pt-28 text-[#f2f3e9]">
     <div className={`${wrap} grid items-center gap-10 pb-14 pt-10 lg:min-h-[calc(100vh-112px)] lg:grid-cols-2 lg:gap-20`}>
       <div><Link to="/" className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-moss"><ArrowLeft size={16} /> Back to home</Link><h1 className="mt-4 max-w-xl text-4xl leading-[1.05] font-extrabold tracking-[-.055em] sm:text-6xl">A place for every piece of evidence.</h1><p className="mt-5 max-w-md leading-relaxed text-[#d4dccd]">Document what happened, preserve supporting files, and prepare the information you need to report a digital incident.</p></div>
-      <div className="w-full max-w-lg rounded-3xl border border-white/65 bg-[#f5f5ee] p-6 text-ink shadow-2xl sm:p-9">
+      <div className="w-full max-w-lg rounded-3xl border border-line bg-panel p-6 text-ink shadow-2xl sm:p-9">
         <h2 className="text-3xl font-extrabold tracking-[-.045em]">{title}</h2><p className="mt-2 text-sm leading-relaxed text-muted">Demo only. No account is created and passwords aren’t stored or sent. Use sample details, not real credentials.</p>
         <form onSubmit={submit} key={mode} className="mt-6 grid gap-4">
           {register && <label className="grid gap-1.5 text-sm font-bold">Full Name<input required name="name" autoComplete="name" className={publicInput} /></label>}
           {!reset && <label className="grid gap-1.5 text-sm font-bold">Email Address<input required name="email" type="email" autoComplete="email" className={publicInput} /></label>}
           {!forgot && <label className="grid gap-1.5 text-sm font-bold">{reset ? 'New Password' : 'Password'}<span className="relative"><input required name="password" minLength={8} type={visible ? 'text' : 'password'} autoComplete={register || reset ? 'new-password' : 'current-password'} className={`${publicInput} pr-12`} /><button className="absolute inset-y-0 right-0 grid w-11 place-items-center" type="button" aria-label={visible ? 'Hide password' : 'Show password'} aria-pressed={visible} onClick={() => setVisible(!visible)}>{visible ? <EyeOff size={18} /> : <Eye size={18} />}</button></span>{(register || reset) && <span className="font-medium text-muted">At least eight characters.</span>}</label>}
           {(register || reset) && <label className="grid gap-1.5 text-sm font-bold">Confirm Password<input required minLength={8} name="confirm" type={visible ? 'text' : 'password'} autoComplete="new-password" className={publicInput} /></label>}
-          {error && <p className="text-sm font-bold text-[#942e28]" role="alert">{error}</p>}
+          {error && <p className="text-sm font-bold text-danger" role="alert">{error}</p>}
           <button disabled={busy} className={solid}>{busy ? 'Opening workspace…' : register ? 'Continue to Demo' : forgot ? 'Request Reset Link' : reset ? 'Reset Password' : 'Sign In to Demo'} <ArrowRight size={16} /></button>
         </form>
-        <div className="mt-3 flex flex-wrap gap-x-4 text-sm font-bold text-[#47563c]">
+        <div className="mt-3 flex flex-wrap gap-x-4 text-sm font-bold text-detail">
           {mode === 'login' && <Link className="inline-flex min-h-11 items-center underline" to="/auth/forgot">Forgot password?</Link>}
           <Link className="inline-flex min-h-11 items-center underline" to={register || forgot || reset ? '/auth/login' : '/auth/register'}>{register || forgot || reset ? 'Back to sign in' : 'Create an account'}</Link>
           <Link className="inline-flex min-h-11 items-center underline" to="/app">Skip to demo</Link>
@@ -263,7 +271,7 @@ export function Auth() {
     </div>
   </main>
 }
-const publicInput = 'min-h-11 w-full rounded-lg border border-[#a9b09f] bg-white px-3 py-2 font-medium text-ink'
+const publicInput = 'min-h-11 w-full rounded-lg border border-control-line bg-raised px-3 py-2 font-medium text-ink'
 const helpTopics = [
   ['Document the incident', 'Write down what happened in your own words. Record dates, approximate times and the contact or account involved.'],
   ['Preserve supporting evidence', 'Keep original screenshots, messages and files without editing them. Save copies in a secure location you control.'],
@@ -276,10 +284,10 @@ export function Help({ topic }: { topic?: 'privacy' | 'terms' }) {
   const inside = pathname.startsWith('/app')
   return <main className={inside ? '' : 'min-h-screen border-t-[108px] border-[#20291f] bg-paper'}>
     <div className={inside ? '' : `${wrap} py-12 sm:py-16`}>
-      <p className={`${eyebrow} text-[#4c5d41]`}>Scamtrace resources</p><h1 className="mt-3 text-4xl font-extrabold tracking-[-.055em] sm:text-5xl">{topic === 'privacy' ? 'Privacy information' : topic === 'terms' ? 'Terms of demo use' : 'Help & Digital Safety'}</h1>
-      {topic ? <div className="mt-6 max-w-3xl space-y-4 rounded-2xl border border-[#dadecf] bg-white/60 p-5 leading-relaxed text-muted">{topic === 'privacy' ? <><p>Case text and original files remain in memory in the current tab. Nothing is uploaded to SCAMTRACE and the demo does not share files with threat intelligence services. No accounts or passwords are stored.</p><p>Downloads remain on your device. The demo does not provide access controls, encrypted storage, or secure long-term retention. Use sample data only.</p></> : <><p>This is a frontend demonstration, not certified forensic software, legal advice, or an official incident reporting service. Do not enter real credentials or upload sensitive evidence.</p><p>{limitation} Local audit records are not tamper-proof.</p></>}<Link className="inline-flex min-h-11 items-center gap-2 font-bold underline" to="/safety">View reporting resources <ArrowRight size={16} /></Link></div> :
+      <p className={`${eyebrow} text-detail`}>Scamtrace resources</p><h1 className="mt-3 text-4xl font-extrabold tracking-[-.055em] sm:text-5xl">{topic === 'privacy' ? 'Privacy information' : topic === 'terms' ? 'Terms of demo use' : 'Help & Digital Safety'}</h1>
+      {topic ? <div className="mt-6 max-w-3xl space-y-4 rounded-2xl border border-line bg-panel p-5 leading-relaxed text-muted">{topic === 'privacy' ? <><p>Case text and original files remain in memory in the current tab. Nothing is uploaded to SCAMTRACE and the demo does not share files with threat intelligence services. No accounts or passwords are stored.</p><p>Downloads remain on your device. The demo does not provide access controls, encrypted storage, or secure long-term retention. Use sample data only.</p></> : <><p>This is a frontend demonstration, not certified forensic software, legal advice, or an official incident reporting service. Do not enter real credentials or upload sensitive evidence.</p><p>{limitation} Local audit records are not tamper-proof.</p></>}<Link className="inline-flex min-h-11 items-center gap-2 font-bold underline" to="/safety">View reporting resources <ArrowRight size={16} /></Link></div> :
         <><div className="mt-7 flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-[#263024] p-5 text-[#f2f3ea] sm:p-7"><div><h2 className="text-xl font-extrabold">Nepal Police Cyber Bureau</h2><p className="mt-2 max-w-xl text-sm leading-relaxed text-[#d9e2d2]">SCAMTRACE helps organise information. It does not submit a complaint or replace official reporting procedures.</p></div><a href={police} target="_blank" rel="noreferrer" className={solid}>Visit the official website <ArrowUpRight size={16} /></a></div>
-          <div className="mt-7 grid gap-3">{helpTopics.map(([name, text]) => <details className="group rounded-xl border border-[#dadecf] bg-white/60 px-4" key={name}><summary className="flex min-h-[54px] cursor-pointer list-none items-center gap-3 font-extrabold"><CircleHelp size={18} className="text-[#52634a]" />{name}<ChevronDown size={17} className="ml-auto transition group-open:rotate-180" /></summary><p className="pb-4 text-sm leading-relaxed text-muted">{text}</p></details>)}</div></>}
+          <div className="mt-7 grid gap-3">{helpTopics.map(([name, text]) => <details className="group rounded-xl border border-line bg-panel px-4" key={name}><summary className="flex min-h-[54px] cursor-pointer list-none items-center gap-3 font-extrabold"><CircleHelp size={18} className="text-detail" />{name}<ChevronDown size={17} className="ml-auto transition group-open:rotate-180" /></summary><p className="pb-4 text-sm leading-relaxed text-muted">{text}</p></details>)}</div></>}
     </div>
   </main>
 }
