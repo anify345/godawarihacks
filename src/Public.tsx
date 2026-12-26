@@ -5,7 +5,7 @@ import { limitation, useStore } from './case-data'
 import { ThemeToggle, useTheme } from './theme'
 
 const police = 'https://cyberbureau.nepalpolice.gov.np/'
-const solid = 'inline-flex min-h-12 items-center justify-center gap-3 rounded-lg bg-moss px-5 py-3 text-sm font-extrabold text-[#1b2317] transition hover:bg-[#dbe6b1] active:scale-[.98]'
+const solid = 'inline-flex min-h-12 items-center justify-center gap-3 rounded-lg bg-public-action px-5 py-3 text-sm font-extrabold text-public-action-ink transition hover:bg-public-action-hover active:scale-[.98]'
 const outline = 'inline-flex min-h-12 items-center justify-center gap-3 rounded-lg border border-hero-ink/25 bg-hero-ink/[.035] px-5 py-3 text-sm font-bold text-hero-ink transition hover:bg-hero-ink/10 active:scale-[.98]'
 const wrap = 'mx-auto w-full max-w-[1440px] px-6 sm:px-10 lg:px-[4.45%]'
 const eyebrow = 'font-mono text-xs font-medium uppercase tracking-[.17em]'
@@ -23,7 +23,7 @@ export function PublicLayout() {
   const { mode } = useTheme()
   const { pathname, hash } = location
   const intro = pathname === '/'
-  const lightNav = intro && mode === 'light'
+  const lightNav = mode === 'light'
   const hover = lightNav ? 'rounded-full border border-transparent px-3 transition-colors hover:border-line hover:bg-soft focus-visible:bg-soft' : glassHover
   useEffect(() => {
     setMenu(false)
@@ -79,14 +79,14 @@ function sceneWeight(phase: number, scene: number) { return 1 - ease((Math.abs(p
 function Orbit({ phase }: { phase: number }) {
   const pull = ease((phase - .95) / 1.15), spread = ease(phase) * (1 - pull)
   const integrity = sceneWeight(phase, 3), timeline = sceneWeight(phase, 4), fileWeight = 1 - integrity - timeline
-  return <div aria-hidden="true" className="pointer-events-none relative mx-auto aspect-[1.13] w-full max-w-[700px] select-none text-[#e4e9db]" style={{ transform: `translate3d(${sample(phase, [0, 2, -3, -2, 2, -4])}%, ${sample(phase, [0, 4, -3, 3, -4, 1])}%, 0) scale(${sample(phase, [1, 1.04, 1.04, 1.10, 1.03, 1.08])})` }}>
+  return <div aria-hidden="true" className="pointer-events-none relative mx-auto aspect-[1.13] w-full max-w-[700px] select-none text-art-ink" style={{ transform: `translate3d(${sample(phase, [0, 2, -3, -2, 2, -4])}%, ${sample(phase, [0, 4, -3, 3, -4, 1])}%, 0) scale(${sample(phase, [1, 1.04, 1.04, 1.10, 1.03, 1.08])})` }}>
     <svg viewBox="0 0 650 570" className="absolute inset-0 h-full w-full" fill="none">
       <defs>
         <pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".8" fill="#a8b698" opacity=".38" /></pattern>
         <radialGradient id="halo"><stop stopColor="#85966c" stopOpacity=".31" /><stop offset=".60" stopColor="#667654" stopOpacity=".14" /><stop offset="1" stopColor="#52634a" stopOpacity="0" /></radialGradient>
         <radialGradient id="dotFade"><stop stopColor="white"/><stop offset=".72" stopColor="white" stopOpacity=".55"/><stop offset="1" stopColor="white" stopOpacity="0"/></radialGradient>
         <mask id="fade"><ellipse cx="334" cy="281" rx="321" ry="268" fill="url(#dotFade)" /></mask>
-        <linearGradient id="orbitLine"><stop stopColor="#d7e3a4" stopOpacity=".08"/><stop offset=".48" stopColor="#d7e3a4" stopOpacity=".7"/><stop offset="1" stopColor="#d7e3a4" stopOpacity=".12"/></linearGradient>
+        <linearGradient id="orbitLine"><stop stopColor="var(--orbit-line)" stopOpacity=".08"/><stop offset=".48" stopColor="var(--orbit-line)" stopOpacity=".7"/><stop offset="1" stopColor="var(--orbit-line)" stopOpacity=".12"/></linearGradient>
         <radialGradient id="base"><stop stopColor="#b8cc8b" stopOpacity=".34"/><stop offset="1" stopColor="#adbf86" stopOpacity="0"/></radialGradient>
       </defs>
       <ellipse cx="336" cy="279" rx="310" ry="275" fill="url(#halo)" />
@@ -102,31 +102,31 @@ function Orbit({ phase }: { phase: number }) {
     </svg>
     <span className="absolute left-[10%] top-[30%] font-mono text-[12px] tracking-wide text-hero-muted">+</span>
     <span className="absolute bottom-[13%] right-[13%] hidden font-mono text-xs tracking-[.13em] text-hero-muted sm:block">CASE RECORD</span>
-    <div className="absolute left-[23%] top-[27%] w-[58%] border border-[#bacc9b]/40 bg-[linear-gradient(146deg,#59644edb,#292f27f5_50%,#272d23ed)] p-[3.1%] shadow-[0_26px_55px_#0008,inset_0_1px_1px_#e4f3bb26] backdrop-blur-xl" style={{ transform: `translate3d(0, ${sample(phase, [0, 3, -2, -3, -2, 0])}%, 0) rotate(${sample(phase, [-9, -13, -3, 0, 2, -2])}deg) scale(${sample(phase, [1, .94, 1.03, 1.06, 1.02, 1.08])})`, borderRadius: `${sample(phase, [14, 16, 21, 27, 19, 24])}px` }}>
+    <div className="absolute left-[23%] top-[27%] w-[58%] border border-art-line p-[3.1%] backdrop-blur-xl [background:var(--art-panel)] [box-shadow:var(--art-depth)]" style={{ transform: `translate3d(0, ${sample(phase, [0, 3, -2, -3, -2, 0])}%, 0) rotate(${sample(phase, [-9, -13, -3, 0, 2, -2])}deg) scale(${sample(phase, [1, .94, 1.03, 1.06, 1.02, 1.08])})`, borderRadius: `${sample(phase, [14, 16, 21, 27, 19, 24])}px` }}>
       <div className="mb-[7%] flex items-center gap-2">
-        <div className="grid size-8 shrink-0 place-items-center rounded-lg border border-[#bccaa2]/30 bg-[#c0cf9d]/10 text-moss sm:size-10"><FolderOpen className="size-4 sm:size-5" strokeWidth={1.6} /></div>
+        <div className="grid size-8 shrink-0 place-items-center rounded-lg border border-art-line bg-art-mark text-art-accent sm:size-10"><FolderOpen className="size-4 sm:size-5" strokeWidth={1.6} /></div>
         <div className="min-w-0">
-          <div className="font-mono text-xs font-medium tracking-[.08em] text-[#c1cfaf]">CASE FILE</div>
+          <div className="font-mono text-xs font-medium tracking-[.08em] text-art-muted">CASE FILE</div>
           <div className="grid text-sm font-extrabold sm:text-lg">{[['Incident workspace', fileWeight], ['Integrity check', integrity], ['Incident timeline', timeline]].map(([name, opacity]) => <span key={name} className="col-start-1 row-start-1 truncate" style={{ opacity:Number(opacity) }}>{name}</span>)}</div>
         </div>
       </div>
       <div className="grid">
-        <div className="col-start-1 row-start-1 grid h-full content-center gap-2 rounded-lg border border-white/10 bg-[#171c16]/55 p-3" style={{ opacity: integrity, transform: `scale(${.93 + .07 * integrity})` }}><Fingerprint size={22} className="text-moss" /><span className="text-sm font-bold">Digest matches</span></div>
-        <div className="col-start-1 row-start-1 space-y-1.5" style={{ opacity:1 - integrity, transform:`scale(${1 - integrity * .06})` }}>{files.map(({ Icon, name, type }, i) => <div key={name} className="flex items-center gap-2 rounded-md border border-white/10 bg-[#161b16]/55 p-[2.6%]" style={{ transform: `translateX(${timeline * (i - 1) * 5}%)` }}>
-          <Icon size={15} className="shrink-0 text-[#d2dcb9]" strokeWidth={1.55} />
-          <div className="grid min-w-0 grow text-xs font-bold sm:text-sm"><span className="col-start-1 row-start-1 truncate" style={{ opacity: 1 - timeline }}>{name}</span><span className="col-start-1 row-start-1 truncate" style={{ opacity: timeline }}>{type}</span><div className="hidden font-mono text-xs font-normal text-[#bfcab4] sm:block">{type}</div></div>
-          <div className="grid shrink-0 text-moss"><Check size={14} className="col-start-1 row-start-1" style={{ opacity:1 - timeline }} /><Clock3 size={14} className="col-start-1 row-start-1" style={{ opacity:timeline }} /></div>
+        <div className="col-start-1 row-start-1 grid h-full content-center gap-2 rounded-lg border border-art-line/45 bg-art-row p-3" style={{ opacity: integrity, transform: `scale(${.93 + .07 * integrity})` }}><Fingerprint size={22} className="text-art-accent" /><span className="text-sm font-bold">Digest matches</span></div>
+        <div className="col-start-1 row-start-1 space-y-1.5" style={{ opacity:1 - integrity, transform:`scale(${1 - integrity * .06})` }}>{files.map(({ Icon, name, type }, i) => <div key={name} className="flex items-center gap-2 rounded-md border border-art-line/45 bg-art-row p-[2.6%]" style={{ transform: `translateX(${timeline * (i - 1) * 5}%)` }}>
+          <Icon size={15} className="shrink-0 text-art-accent" strokeWidth={1.55} />
+          <div className="grid min-w-0 grow text-xs font-bold sm:text-sm"><span className="col-start-1 row-start-1 truncate" style={{ opacity: 1 - timeline }}>{name}</span><span className="col-start-1 row-start-1 truncate" style={{ opacity: timeline }}>{type}</span><div className="hidden font-mono text-xs font-normal text-art-muted sm:block">{type}</div></div>
+          <div className="grid shrink-0 text-art-accent"><Check size={14} className="col-start-1 row-start-1" style={{ opacity:1 - timeline }} /><Clock3 size={14} className="col-start-1 row-start-1" style={{ opacity:timeline }} /></div>
         </div>)}</div>
       </div>
-      <div className="mt-[5%] flex items-center gap-1.5 font-mono text-xs text-[#d3dfb5]"><span className="size-1.5 rounded-full bg-[#c4d69a]" /><span className="grid"><span className="col-start-1 row-start-1" style={{opacity:1-timeline}}>Originals preserved</span><span className="col-start-1 row-start-1" style={{opacity:timeline}}>Events recorded</span></span></div>
+      <div className="mt-[5%] flex items-center gap-1.5 font-mono text-xs text-art-accent"><span className="size-1.5 rounded-full bg-current" /><span className="grid"><span className="col-start-1 row-start-1" style={{opacity:1-timeline}}>Originals preserved</span><span className="col-start-1 row-start-1" style={{opacity:timeline}}>Events recorded</span></span></div>
     </div>
     {[
       { Icon: MessageSquare, label: 'Conversation', detail: 'Message screenshot', position: 'right-[1%] top-[16%]', x: -80, y: 100, rotate: 10 },
       { Icon: ReceiptText, label: 'Payment receipt', detail: 'PDF document', position: 'bottom-[22%] left-[1%]', x: 90, y: -45, rotate: -12 },
       { Icon: Link2, label: 'Suspicious link', detail: 'URL indicator', position: 'bottom-[17%] right-[1%]', x: -85, y: -85, rotate: 8 },
-    ].map(({ Icon, label, detail, position, x, y, rotate }) => <div key={label} className={`absolute ${position} flex items-center gap-2 rounded-lg border border-[#a6b694]/40 bg-[linear-gradient(140deg,#4c5845ed,#252c24f5)] p-2 text-xs shadow-[0_14px_30px_#0007,inset_0_1px_0_#c1d1b738] backdrop-blur-md sm:gap-2.5 sm:p-3`} style={{ opacity: 1 - pull, transform: `translate3d(${x * (pull - spread * .12)}%, ${y * (pull - spread * .22)}%, 0) rotate(${rotate * (1 - pull) + spread * 3}deg) scale(${1 + .06 * spread - .36 * pull})` }}>
-      <span className="grid size-7 shrink-0 place-items-center rounded-md border border-[#c0cd9c]/30 bg-[#c2d1a2]/10 text-moss sm:size-9"><Icon size={16} strokeWidth={1.6} /></span>
-      <span><b className="block sm:text-sm">{label}</b><span className="hidden font-mono text-xs text-[#c0cbb7] sm:block">{detail}</span></span>
+    ].map(({ Icon, label, detail, position, x, y, rotate }) => <div key={label} className={`absolute ${position} flex items-center gap-2 rounded-lg border border-art-line p-2 text-xs backdrop-blur-md [background:var(--art-float)] [box-shadow:var(--art-depth)] sm:gap-2.5 sm:p-3`} style={{ opacity: 1 - pull, transform: `translate3d(${x * (pull - spread * .12)}%, ${y * (pull - spread * .22)}%, 0) rotate(${rotate * (1 - pull) + spread * 3}deg) scale(${1 + .06 * spread - .36 * pull})` }}>
+      <span className="grid size-7 shrink-0 place-items-center rounded-md border border-art-line bg-art-mark text-art-accent sm:size-9"><Icon size={16} strokeWidth={1.6} /></span>
+      <span><b className="block sm:text-sm">{label}</b><span className="hidden font-mono text-xs text-art-muted sm:block">{detail}</span></span>
     </div>)}
   </div>
 }
@@ -207,6 +207,7 @@ const steps = [
   ['Export an organised incident report', 'Download a PDF and evidence manifest for your own records or official reporting.'],
 ]
 export function Home() {
+  const { mode } = useTheme()
   return <main>
     <Hero />
     <section id="problem" className={`${wrap} bg-paper py-16 sm:py-22`}>
@@ -223,9 +224,9 @@ export function Home() {
     <section id="features" className={`${wrap} py-16 sm:py-22`}><SectionLabel label="Features" /><h2 className="mt-4 text-4xl font-extrabold tracking-[-.055em] sm:text-6xl">Everything stays together.</h2>
       <div className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{features.map(({ Icon, title, text }) => <article key={title} className="rounded-2xl border border-line bg-panel p-6"><Icon className="text-detail" strokeWidth={1.5} /><h3 className="mt-5 text-xl font-extrabold">{title}</h3><p className="mt-2 text-sm leading-relaxed text-muted">{text}</p></article>)}</div>
     </section>
-    <section className="bg-[#252d23] text-[#f2f2e9]"><div className={`${wrap} grid gap-8 py-14 sm:grid-cols-[.85fr_1.15fr] sm:py-18`}><div><ShieldCheck className="mb-4 text-moss" size={32} strokeWidth={1.5} /><h2 className="text-4xl font-extrabold tracking-[-.05em]">Preserve, don’t alter.</h2></div><div className="space-y-4 leading-relaxed text-[#d7ddcf]"><p>SCAMTRACE keeps original files unchanged within the workspace and records an SHA-256 digest for each. The activity log tracks important actions but is not tamper-proof.</p><p>{limitation} This frontend demo keeps data in the current tab and does not enforce account-based access. Use sample information only.</p><Link to="/privacy" className="inline-flex min-h-11 items-center gap-2 font-bold text-moss">Read the privacy information <ArrowRight size={16} /></Link></div></div></section>
+    <section className={mode === 'light' ? 'bg-chrome text-chrome-ink' : 'bg-[#252d23] text-[#f2f2e9]'}><div className={`${wrap} grid gap-8 py-14 sm:grid-cols-[.85fr_1.15fr] sm:py-18`}><div><ShieldCheck className={`mb-4 ${mode === 'light' ? 'text-detail' : 'text-moss'}`} size={32} strokeWidth={1.5} /><h2 className="text-4xl font-extrabold tracking-[-.05em]">Preserve, don’t alter.</h2></div><div className={`space-y-4 leading-relaxed ${mode === 'light' ? 'text-chrome-muted' : 'text-[#d7ddcf]'}`}><p>SCAMTRACE keeps original files unchanged within the workspace and records an SHA-256 digest for each. The activity log tracks important actions but is not tamper-proof.</p><p>{limitation} This frontend demo keeps data in the current tab and does not enforce account-based access. Use sample information only.</p><Link to="/privacy" className={`inline-flex min-h-11 items-center gap-2 font-bold ${mode === 'light' ? 'text-detail' : 'text-moss'}`}>Read the privacy information <ArrowRight size={16} /></Link></div></div></section>
     <section className={`${wrap} py-16 text-center sm:py-22`}><h2 className="mx-auto max-w-3xl text-4xl leading-[1.07] font-extrabold tracking-[-.055em] sm:text-6xl">Don't let important evidence get lost.</h2><Link to="/auth/register" className={`${solid} mt-7`}>Create Your First Case <ArrowUpRight size={16} /></Link></section>
-    <footer className="bg-[#171d17] text-[#d9ded1]"><div className={`${wrap} flex flex-wrap items-center justify-between gap-5 py-7`}><Brand light /><nav aria-label="Footer" className="flex flex-wrap gap-x-5 text-sm">{[['How It Works','/#how'],['Features','/#features'],['Privacy','/privacy'],['Terms','/terms'],['Nepal reporting resources','/safety']].map(([name, route]) => <Link key={name} to={route} className="inline-flex min-h-11 items-center hover:text-white">{name}</Link>)}</nav></div></footer>
+    <footer className={mode === 'light' ? 'bg-chrome text-chrome-ink' : 'bg-[#171d17] text-[#d9ded1]'}><div className={`${wrap} flex flex-wrap items-center justify-between gap-5 py-7`}><Brand light={mode === 'dark'} /><nav aria-label="Footer" className="flex flex-wrap gap-x-5 text-sm">{[['How It Works','/#how'],['Features','/#features'],['Privacy','/privacy'],['Terms','/terms'],['Nepal reporting resources','/safety']].map(([name, route]) => <Link key={name} to={route} className={`inline-flex min-h-11 items-center ${mode === 'light' ? 'hover:underline' : 'hover:text-white'}`}>{name}</Link>)}</nav></div></footer>
   </main>
 }
 function SectionLabel({ label }: { label: string }) {
@@ -234,6 +235,7 @@ function SectionLabel({ label }: { label: string }) {
 
 export function Auth() {
   const { mode } = useParams()
+  const { mode: themeMode } = useTheme()
   const navigate = useNavigate()
   const { setProfile } = useStore()
   const [visible, setVisible] = useState(false), [error, setError] = useState(''), [busy, setBusy] = useState(false)
@@ -249,10 +251,10 @@ export function Auth() {
     setBusy(true)
     requestAnimationFrame(() => { setProfile({ name: name || email.split('@')[0], email }); navigate('/app', { state: { welcome: true } }) })
   }
-  return <main className="min-h-screen bg-[#20291f] pt-28 text-[#f2f3e9]">
+  return <main className={`min-h-screen pt-28 ${themeMode === 'light' ? 'bg-hero text-hero-ink [background:var(--hero-background)]' : 'bg-[#20291f] text-[#f2f3e9]'}`}>
     <div className={`${wrap} grid items-center gap-10 pb-14 pt-10 lg:min-h-[calc(100vh-112px)] lg:grid-cols-2 lg:gap-20`}>
-      <div><Link to="/" className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-moss"><ArrowLeft size={16} /> Back to home</Link><h1 className="mt-4 max-w-xl text-4xl leading-[1.05] font-extrabold tracking-[-.055em] sm:text-6xl">A place for every piece of evidence.</h1><p className="mt-5 max-w-md leading-relaxed text-[#d4dccd]">Document what happened, preserve supporting files, and prepare the information you need to report a digital incident.</p></div>
-      <div className="w-full max-w-lg rounded-3xl border border-line bg-panel p-6 text-ink shadow-2xl sm:p-9">
+      <div><Link to="/" className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-hero-detail"><ArrowLeft size={16} /> Back to home</Link><h1 className="mt-4 max-w-xl text-4xl leading-[1.05] font-extrabold tracking-[-.055em] sm:text-6xl">A place for every piece of evidence.</h1><p className={`mt-5 max-w-md leading-relaxed ${themeMode === 'light' ? 'text-hero-muted' : 'text-[#d4dccd]'}`}>Document what happened, preserve supporting files, and prepare the information you need to report a digital incident.</p></div>
+      <div className={`w-full max-w-lg rounded-3xl border border-line bg-panel p-6 text-ink sm:p-9 ${themeMode === 'light' ? 'shadow-[0_12px_32px_#293d2015]' : 'shadow-2xl'}`}>
         <h2 className="text-3xl font-extrabold tracking-[-.045em]">{title}</h2><p className="mt-2 text-sm leading-relaxed text-muted">Demo only. No account is created and passwords aren’t stored or sent. Use sample details, not real credentials.</p>
         <form onSubmit={submit} key={mode} className="mt-6 grid gap-4">
           {register && <label className="grid gap-1.5 text-sm font-bold">Full Name<input required name="name" autoComplete="name" className={publicInput} /></label>}
@@ -281,12 +283,13 @@ const helpTopics = [
 ]
 export function Help({ topic }: { topic?: 'privacy' | 'terms' }) {
   const { pathname } = useLocation()
+  const { mode } = useTheme()
   const inside = pathname.startsWith('/app')
-  return <main className={inside ? '' : 'min-h-screen border-t-[108px] border-[#20291f] bg-paper'}>
+  return <main className={inside ? '' : `min-h-screen border-t-[108px] bg-paper ${mode === 'light' ? 'border-paper' : 'border-[#20291f]'}`}>
     <div className={inside ? '' : `${wrap} py-12 sm:py-16`}>
       <p className={`${eyebrow} text-detail`}>Scamtrace resources</p><h1 className="mt-3 text-4xl font-extrabold tracking-[-.055em] sm:text-5xl">{topic === 'privacy' ? 'Privacy information' : topic === 'terms' ? 'Terms of demo use' : 'Help & Digital Safety'}</h1>
       {topic ? <div className="mt-6 max-w-3xl space-y-4 rounded-2xl border border-line bg-panel p-5 leading-relaxed text-muted">{topic === 'privacy' ? <><p>Case text and original files remain in memory in the current tab. Nothing is uploaded to SCAMTRACE and the demo does not share files with threat intelligence services. No accounts or passwords are stored.</p><p>Downloads remain on your device. The demo does not provide access controls, encrypted storage, or secure long-term retention. Use sample data only.</p></> : <><p>This is a frontend demonstration, not certified forensic software, legal advice, or an official incident reporting service. Do not enter real credentials or upload sensitive evidence.</p><p>{limitation} Local audit records are not tamper-proof.</p></>}<Link className="inline-flex min-h-11 items-center gap-2 font-bold underline" to="/safety">View reporting resources <ArrowRight size={16} /></Link></div> :
-        <><div className="mt-7 flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-[#263024] p-5 text-[#f2f3ea] sm:p-7"><div><h2 className="text-xl font-extrabold">Nepal Police Cyber Bureau</h2><p className="mt-2 max-w-xl text-sm leading-relaxed text-[#d9e2d2]">SCAMTRACE helps organise information. It does not submit a complaint or replace official reporting procedures.</p></div><a href={police} target="_blank" rel="noreferrer" className={solid}>Visit the official website <ArrowUpRight size={16} /></a></div>
+        <><div className={`mt-7 flex flex-wrap items-center justify-between gap-4 rounded-2xl p-5 sm:p-7 ${mode === 'light' ? 'bg-chrome text-chrome-ink' : 'bg-[#263024] text-[#f2f3ea]'}`}><div><h2 className="text-xl font-extrabold">Nepal Police Cyber Bureau</h2><p className={`mt-2 max-w-xl text-sm leading-relaxed ${mode === 'light' ? 'text-chrome-muted' : 'text-[#d9e2d2]'}`}>SCAMTRACE helps organise information. It does not submit a complaint or replace official reporting procedures.</p></div><a href={police} target="_blank" rel="noreferrer" className={solid}>Visit the official website <ArrowUpRight size={16} /></a></div>
           <div className="mt-7 grid gap-3">{helpTopics.map(([name, text]) => <details className="group rounded-xl border border-line bg-panel px-4" key={name}><summary className="flex min-h-[54px] cursor-pointer list-none items-center gap-3 font-extrabold"><CircleHelp size={18} className="text-detail" />{name}<ChevronDown size={17} className="ml-auto transition group-open:rotate-180" /></summary><p className="pb-4 text-sm leading-relaxed text-muted">{text}</p></details>)}</div></>}
     </div>
   </main>
