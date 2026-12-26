@@ -34,8 +34,8 @@ export function PublicLayout() {
     return () => cancelAnimationFrame(frame)
   }, [pathname, hash])
   return <>
-    <header className={`${wrap} absolute inset-x-0 top-0 z-40 pt-4 sm:pt-6`}>
-      <div className={`relative flex min-h-[70px] items-center justify-between border px-3 backdrop-blur-xl sm:px-5 ${lightNav ? 'rounded-[30px] border-control-line/55 bg-panel/80 text-ink shadow-[inset_0_1px_0_#fff9,0_6px_20px_#1c261b14]' : intro ? 'rounded-[30px] border-[#a5b393]/18 bg-[linear-gradient(155deg,#f0ffe018,#f0ffe007_48%,#e4f6cd12)] text-[#f0f0e9] shadow-[inset_0_1px_0_#e9f3de26,0_12px_35px_#0003] transition-[border-color,box-shadow] duration-200 hover:border-[#d7e5c0]/32 hover:shadow-[inset_0_1px_0_#e9f3de40,0_14px_38px_#0004]' : 'rounded-[16px] border-[#a5b393]/18 bg-[#252b24]/80 text-[#f0f0e9] shadow-[0_12px_35px_#0003]'}`}>
+    <header className={`${wrap} pointer-events-none fixed inset-x-0 top-0 z-40 pt-4 sm:pt-6`}>
+      <div className={`pointer-events-auto relative flex min-h-[70px] items-center justify-between border px-3 backdrop-blur-xl sm:px-5 ${lightNav ? 'rounded-[30px] border-control-line/55 bg-panel/90 text-ink shadow-[inset_0_1px_0_#fff9,0_6px_20px_#1c261b14]' : intro ? 'rounded-[30px] border-[#a5b393]/18 bg-[#1e261d]/85 bg-[linear-gradient(155deg,#f0ffe018,#f0ffe007_48%,#e4f6cd12)] text-[#f0f0e9] shadow-[inset_0_1px_0_#e9f3de26,0_12px_35px_#0003] transition-[border-color,box-shadow] duration-200 hover:border-[#d7e5c0]/32 hover:shadow-[inset_0_1px_0_#e9f3de40,0_14px_38px_#0004]' : 'rounded-[16px] border-[#a5b393]/18 bg-[#252b24]/85 text-[#f0f0e9] shadow-[0_12px_35px_#0003]'}`}>
         <Brand light={!lightNav} wordmarkOnly={intro} />
         <nav aria-label="Public navigation" className={`hidden items-center lg:flex ${intro ? 'gap-1.5' : 'gap-9'}`}>{publicLinks.map(([label, url]) => {
           const current = `${pathname}${hash}` === url
@@ -47,7 +47,7 @@ export function PublicLayout() {
           <Link to="/auth/register" className={`${solid} hidden min-h-11 py-2 sm:inline-flex ${intro ? 'rounded-full hover:shadow-[inset_0_1px_0_#fff8,0_4px_15px_#0003]' : ''}`}>Get Started {!intro && <ArrowUpRight size={15} />}</Link>
           <button type="button" className={`grid size-11 place-items-center lg:hidden ${intro ? hover : 'rounded-lg'}`} aria-label={menu ? 'Close menu' : 'Open menu'} aria-expanded={menu} onClick={() => setMenu(!menu)}>{menu ? <X /> : <Menu />}</button>
         </div>
-        {menu && <nav aria-label="Mobile navigation" className={`absolute inset-x-0 top-[calc(100%+8px)] grid border p-3 shadow-xl lg:hidden ${lightNav ? 'rounded-[24px] border-line bg-panel' : intro ? 'rounded-[24px] border-white/15 bg-[#242b23]/95 backdrop-blur-xl' : 'rounded-xl border-white/15 bg-[#242b23]'}`}>
+        {menu && <nav aria-label="Mobile navigation" className={`absolute inset-x-0 top-[calc(100%+8px)] grid max-h-[calc(100svh-7rem)] overflow-y-auto overscroll-contain border p-3 shadow-xl lg:hidden ${lightNav ? 'rounded-[24px] border-line bg-panel' : intro ? 'rounded-[24px] border-white/15 bg-[#242b23]/95 backdrop-blur-xl' : 'rounded-xl border-white/15 bg-[#242b23]'}`}>
           {[...publicLinks, ['Sign In','/auth/login'], ['Get Started','/auth/register']].map(([label, url]) => <Link className={`flex min-h-11 items-center text-sm font-bold ${intro ? hover : 'rounded-md px-3 hover:bg-white/10'}`} key={label} to={url} onClick={() => setMenu(false)}>{label}</Link>)}
         </nav>}
       </div>
@@ -210,18 +210,18 @@ export function Home() {
   const { mode } = useTheme()
   return <main>
     <Hero />
-    <section id="problem" className={`${wrap} bg-paper py-16 sm:py-22`}>
+    <section id="problem" className={`${wrap} scroll-mt-28 bg-paper py-16 sm:py-22`}>
       <SectionLabel label="The problem" />
       <h2 className="mt-4 max-w-[780px] text-[clamp(2.15rem,4.5vw,4.25rem)] leading-[1.05] font-extrabold tracking-[-.055em]">When a digital scam happens, <span className="text-detail">evidence gets scattered.</span></h2>
       <div className="mt-10 grid gap-4 md:grid-cols-3">{problems.map(({ Icon, title, text }) => <article key={title} className="rounded-2xl border border-line bg-panel p-6">
         <Icon className="text-detail" strokeWidth={1.5} /><h3 className="mt-8 text-xl font-extrabold">{title}</h3><p className="mt-2 text-sm leading-relaxed text-muted">{text}</p>
       </article>)}</div>
     </section>
-    <section id="how" className="border-y border-line bg-soft"><div className={`${wrap} grid gap-10 py-16 sm:py-22 lg:grid-cols-[.8fr_1.2fr]`}>
+    <section id="how" className="scroll-mt-28 border-y border-line bg-soft"><div className={`${wrap} grid gap-10 py-16 sm:py-22 lg:grid-cols-[.8fr_1.2fr]`}>
       <div><SectionLabel label="How it works" /><h2 className="mt-4 max-w-lg text-4xl leading-[1.06] font-extrabold tracking-[-.055em] sm:text-6xl">A clear path from incident to report.</h2><p className="mt-5 max-w-sm leading-relaxed text-muted">Start with what you have. Add details as you remember them. You don't need to be a cybersecurity expert.</p><Link to="/auth/register" className={`${solid} mt-6`}>Get Started <ArrowUpRight size={16} /></Link></div>
       <ol className="rounded-2xl border border-line bg-panel px-5 sm:px-7">{steps.map(([title, text]) => <li key={title} className="flex items-start gap-4 border-b border-line py-5 last:border-0"><span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-lg bg-selected text-selected-ink"><span className="size-1.5 rounded-full bg-current" /></span><div><h3 className="font-extrabold">{title}</h3><p className="mt-1 text-sm text-muted">{text}</p></div></li>)}</ol>
     </div></section>
-    <section id="features" className={`${wrap} py-16 sm:py-22`}><SectionLabel label="Features" /><h2 className="mt-4 text-4xl font-extrabold tracking-[-.055em] sm:text-6xl">Everything stays together.</h2>
+    <section id="features" className={`${wrap} scroll-mt-28 py-16 sm:py-22`}><SectionLabel label="Features" /><h2 className="mt-4 text-4xl font-extrabold tracking-[-.055em] sm:text-6xl">Everything stays together.</h2>
       <div className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{features.map(({ Icon, title, text }) => <article key={title} className="rounded-2xl border border-line bg-panel p-6"><Icon className="text-detail" strokeWidth={1.5} /><h3 className="mt-5 text-xl font-extrabold">{title}</h3><p className="mt-2 text-sm leading-relaxed text-muted">{text}</p></article>)}</div>
     </section>
     <section className={mode === 'light' ? 'bg-chrome text-chrome-ink' : 'bg-[#252d23] text-[#f2f2e9]'}><div className={`${wrap} grid gap-8 py-14 sm:grid-cols-[.85fr_1.15fr] sm:py-18`}><div><ShieldCheck className={`mb-4 ${mode === 'light' ? 'text-detail' : 'text-moss'}`} size={32} strokeWidth={1.5} /><h2 className="text-4xl font-extrabold tracking-[-.05em]">Preserve, don’t alter.</h2></div><div className={`space-y-4 leading-relaxed ${mode === 'light' ? 'text-chrome-muted' : 'text-[#d7ddcf]'}`}><p>SCAMTRACE keeps original files unchanged within the workspace and records an SHA-256 digest for each. The activity log tracks important actions but is not tamper-proof.</p><p>{limitation} This frontend demo keeps data in the current tab and does not enforce account-based access. Use sample information only.</p><Link to="/privacy" className={`inline-flex min-h-11 items-center gap-2 font-bold ${mode === 'light' ? 'text-detail' : 'text-moss'}`}>Read the privacy information <ArrowRight size={16} /></Link></div></div></section>
