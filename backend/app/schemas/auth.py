@@ -1,3 +1,5 @@
+from typing import Optional
+
 from pydantic import BaseModel, EmailStr, Field
 
 
@@ -13,5 +15,5 @@ class UserLogin(BaseModel):
 
 class AuthResponse(BaseModel):
     message: str
-    user_id: str | None = None
-    access_token: str | None = None
+    user_id: Optional[str] = None
+    access_token: Optional[str] = None

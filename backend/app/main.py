@@ -1,18 +1,23 @@
+import logging
+
 from fastapi import FastAPI, Header, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from typing import Optional
 from app.api.auth import router as auth_router
 
 from app.db.supabase import supabase, supabase_admin
-from app.models import AuthRequest, CaseCreate, CaseUpdate
+from app.models import CaseCreate, CaseUpdate
 from app.api.test import router as test_router
 
-app.include_router(test_router)
+logger = logging.getLogger(__name__)
+
 app = FastAPI(
     title="SCAMTRACE API",
     description="Digital Incident Evidence Management Platform",
     version="1.0.0"
 )
+app.include_router(test_router)
 app.include_router(auth_router)
 # Local React development
 app.add_middleware(
@@ -54,11 +59,15 @@ def supabase_health():
             "table": "cases"
         }
 
-    except Exception as error:
-        return {
-            "status": "error",
-            "message": str(error)
-        }
+    except Exception:
+        logger.exception("Supabase health check failed")
+        return JSONResponse(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            content={
+                "status": "error",
+                "message": "Supabase connection check failed",
+            },
+        )
 
 
 def get_user_id(authorization: Optional[str] = Header(default=None)) -> str:
@@ -89,60 +98,6 @@ def get_user_id(authorization: Optional[str] = Header(default=None)) -> str:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid or expired token",
-        ) from error
-
-
-@app.post("/auth/signup", status_code=status.HTTP_201_CREATED)
-def signup(payload: AuthRequest):
-    try:
-        response = supabase.auth.sign_up(
-            {"email": payload.email, "password": payload.password}
-        )
-        if not response.user:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Unable to create account",
-            )
-        return {
-            "user": {"id": str(response.user.id), "email": response.user.email},
-            "session": bool(response.session),
-        }
-    except HTTPException:
-        raise
-    except Exception as error:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=str(error),
-        ) from error
-
-
-@app.post("/auth/login")
-def login(payload: AuthRequest):
-    try:
-        response = supabase.auth.sign_in_with_password(
-            {"email": payload.email, "password": payload.password}
-        )
-        if not response.session:
-            raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED,
-                detail="Invalid email or password",
-            )
-        return {
-            "access_token": response.session.access_token,
-            "refresh_token": response.session.refresh_token,
-            "token_type": "bearer",
-            "expires_in": response.session.expires_in,
-            "user": {
-                "id": str(response.user.id),
-                "email": response.user.email,
-            },
-        }
-    except HTTPException:
-        raise
-    except Exception as error:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid email or password",
         ) from error
 
 

@@ -2,9 +2,33 @@ from fastapi import APIRouter, HTTPException
 from supabase import AuthApiError
 
 from app.db.supabase import supabase
+from app.models import AuthRequest
 from app.schemas.auth import UserRegister, UserLogin
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
+
+
+@router.post("/signup", status_code=201)
+def signup(user: AuthRequest):
+    try:
+        response = supabase.auth.sign_up({
+            "email": user.email,
+            "password": user.password
+        })
+
+        if not response.user:
+            raise HTTPException(status_code=400, detail="Registration failed")
+
+        return {
+            "user": {
+                "id": str(response.user.id),
+                "email": response.user.email,
+            },
+            "session": bool(response.session),
+        }
+
+    except AuthApiError as error:
+        raise HTTPException(status_code=400, detail=str(error)) from error
 
 
 @router.post("/register")
@@ -46,16 +70,27 @@ def login(user: UserLogin):
                 status_code=401,
                 detail="Login failed or email verification is required"
             )
+        if not response.user:
+            raise HTTPException(
+                status_code=401,
+                detail="Login failed or email verification is required"
+            )
 
         return {
             "message": "Login successful",
             "user_id": str(response.user.id),
             "access_token": response.session.access_token,
-            "token_type": "bearer"
+            "refresh_token": response.session.refresh_token,
+            "token_type": "bearer",
+            "expires_in": response.session.expires_in,
+            "user": {
+                "id": str(response.user.id),
+                "email": response.user.email,
+            },
         }
 
-    except AuthApiError:
+    except AuthApiError as error:
         raise HTTPException(
             status_code=401,
             detail="Invalid email or password"
-        )
+        ) from error
