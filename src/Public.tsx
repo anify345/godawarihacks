@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent, type PointerEvent } from 'react'
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronDown, CircleHelp, Clock3, Eye, EyeOff, FileText, Fingerprint, FolderOpen, Image, Link2, LockKeyhole, Menu, MessageSquare, ReceiptText, ScanSearch, ShieldCheck, X } from 'lucide-react'
 import { Link, Outlet, useLocation, useNavigate, useParams } from 'react-router'
 import { limitation, useStore } from './case-data'
@@ -16,7 +16,24 @@ export function Brand({ light = false, wordmarkOnly = false }: { light?: boolean
   </Link>
 }
 const publicLinks = [['Home', '/'], ['How It Works', '/#how'], ['Features', '/#features'], ['Digital Safety', '/safety']]
-const glassHover = 'rounded-full border border-transparent px-3 transition-[background,border-color,box-shadow,color] duration-200 hover:border-white/20 hover:bg-white/[.12] hover:shadow-[inset_0_1px_0_#ffffff2b,0_3px_12px_#0002] focus-visible:bg-white/10'
+const glassHover = 'rounded-full border border-transparent px-3 transition-[background-color,border-color,box-shadow,color] duration-200 hover:border-white/25 hover:bg-white/[.15] hover:shadow-[inset_0_1px_0_#ffffff40] focus-visible:bg-white/10'
+const lensMap = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="192" height="32"><defs><linearGradient id="v" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#80bb80"/><stop offset=".19" stop-color="#808080"/><stop offset=".81" stop-color="#808080"/><stop offset="1" stop-color="#804680"/></linearGradient></defs><rect width="192" height="32" fill="url(#v)"/></svg>')}`
+
+function NavbarGlass({ light }: { light: boolean }) {
+  return <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]">
+    <div className={`absolute inset-0 rounded-[inherit] supports-[backdrop-filter:blur(1px)]:backdrop-blur-[9px] supports-[backdrop-filter:blur(1px)]:backdrop-saturate-150 supports-[backdrop-filter:url(#scamtrace-nav-lens)]:[backdrop-filter:url(#scamtrace-nav-lens)_blur(9px)_saturate(1.45)] ${light ? 'bg-[#f2f6eb] supports-[backdrop-filter:blur(1px)]:bg-[#f3f8ed]/65' : 'bg-[#283528] supports-[backdrop-filter:blur(1px)]:bg-[#202c1f]/72'}`} />
+    <div className={`absolute inset-0 rounded-[inherit] border ${light ? 'border-[#899a7c]/55 bg-[linear-gradient(165deg,#fff9_0%,#ffffff17_33%,transparent_63%,#ffffff63_100%)] shadow-[inset_0_1px_1px_#fff,inset_0_-2px_3px_#62795425]' : 'border-[#c9d8bd]/32 bg-[linear-gradient(165deg,#f4ffe535_0%,#e9f9df09_38%,transparent_69%,#c8dab325_100%)] shadow-[inset_0_1px_1px_#f3ffe358,inset_0_-2px_4px_#0c150d70]'}`} />
+    <div className="absolute inset-x-[6%] top-0 h-px bg-[linear-gradient(90deg,transparent,#fff9_32%,#fff4_66%,transparent)]" />
+    <div className={`absolute inset-0 hidden rounded-[inherit] opacity-0 transition-opacity duration-200 ease-out motion-safe:group-hover/nav-glass:opacity-100 lg:block ${light ? 'bg-[radial-gradient(ellipse_145px_52px_at_var(--nav-light-x,50%)_0%,#fff9,transparent)]' : 'bg-[radial-gradient(ellipse_145px_52px_at_var(--nav-light-x,50%)_0%,#f2ffe64a,transparent)]'}`} />
+  </div>
+}
+
+function reflectNavbar(event: PointerEvent<HTMLDivElement>) {
+  if (event.pointerType !== 'mouse') return
+  const nav = event.currentTarget
+  nav.style.setProperty('--nav-light-x', `${event.clientX - nav.getBoundingClientRect().left}px`)
+}
+
 export function PublicLayout() {
   const location = useLocation()
   const [menu, setMenu] = useState(false)
@@ -24,7 +41,7 @@ export function PublicLayout() {
   const { pathname, hash } = location
   const intro = pathname === '/'
   const lightNav = mode === 'light'
-  const hover = lightNav ? 'rounded-full border border-transparent px-3 transition-colors hover:border-line hover:bg-soft focus-visible:bg-soft' : glassHover
+  const hover = lightNav ? 'rounded-full border border-transparent px-3 transition-[background-color,border-color,box-shadow] duration-200 hover:border-white/70 hover:bg-white/45 hover:shadow-[inset_0_1px_1px_#fff9] focus-visible:bg-white/45' : glassHover
   useEffect(() => {
     setMenu(false)
     const frame = requestAnimationFrame(() => {
@@ -34,20 +51,27 @@ export function PublicLayout() {
     return () => cancelAnimationFrame(frame)
   }, [pathname, hash])
   return <>
+    <svg width="0" height="0" aria-hidden="true" className="pointer-events-none absolute">
+      <defs><filter id="scamtrace-nav-lens" x="0%" y="-12%" width="100%" height="124%" colorInterpolationFilters="sRGB">
+        <feImage href={lensMap} x="0%" y="0%" width="100%" height="100%" preserveAspectRatio="none" result="curvature" />
+        <feDisplacementMap in="SourceGraphic" in2="curvature" scale="18" xChannelSelector="R" yChannelSelector="G" />
+      </filter></defs>
+    </svg>
     <header className={`${wrap} pointer-events-none fixed inset-x-0 top-0 z-40 pt-4 sm:pt-6`}>
-      <div className={`pointer-events-auto relative flex min-h-[70px] items-center justify-between border px-3 backdrop-blur-xl sm:px-5 ${lightNav ? 'rounded-[30px] border-control-line/55 bg-panel/90 text-ink shadow-[inset_0_1px_0_#fff9,0_6px_20px_#1c261b14]' : intro ? 'rounded-[30px] border-[#a5b393]/18 bg-[#1e261d]/85 bg-[linear-gradient(155deg,#f0ffe018,#f0ffe007_48%,#e4f6cd12)] text-[#f0f0e9] shadow-[inset_0_1px_0_#e9f3de26,0_12px_35px_#0003] transition-[border-color,box-shadow] duration-200 hover:border-[#d7e5c0]/32 hover:shadow-[inset_0_1px_0_#e9f3de40,0_14px_38px_#0004]' : 'rounded-[16px] border-[#a5b393]/18 bg-[#252b24]/85 text-[#f0f0e9] shadow-[0_12px_35px_#0003]'}`}>
-        <Brand light={!lightNav} wordmarkOnly={intro} />
-        <nav aria-label="Public navigation" className={`hidden items-center lg:flex ${intro ? 'gap-1.5' : 'gap-9'}`}>{publicLinks.map(([label, url]) => {
+      <div onPointerMove={reflectNavbar} className={`group/nav-glass pointer-events-auto relative flex min-h-[70px] items-center justify-between rounded-[28px] px-3 sm:px-5 ${lightNav ? 'text-ink shadow-[0_8px_24px_-12px_#263c3170,0_2px_6px_#263c311f]' : 'text-[#f0f0e9] shadow-[0_10px_28px_-12px_#000b,0_2px_6px_#0004]'}`}>
+        <NavbarGlass light={lightNav} />
+        <div className="relative z-10"><Brand light={!lightNav} wordmarkOnly={intro} /></div>
+        <nav aria-label="Public navigation" className="relative z-10 hidden items-center gap-1.5 lg:flex">{publicLinks.map(([label, url]) => {
           const current = `${pathname}${hash}` === url
-          return <Link key={label} aria-current={current ? 'page' : undefined} to={url} className={`inline-flex min-h-11 items-center text-sm font-bold ${intro ? hover : 'transition-colors'} ${lightNav ? (current ? 'bg-soft text-detail' : 'text-ink') : `hover:text-white ${current ? 'text-moss' : 'text-[#c6cbc0]'}`}`}>{label}</Link>
+          return <Link key={label} aria-current={current ? 'page' : undefined} to={url} className={`inline-flex min-h-11 items-center whitespace-nowrap text-sm font-bold ${hover} ${lightNav ? (current ? 'bg-[#dbe7d2]/65 text-detail' : 'text-ink') : `hover:text-white ${current ? 'bg-white/10 text-[#dce8c7]' : 'text-[#e1e8dd]'}`}`}>{label}</Link>
         })}</nav>
-        <div className="flex items-center gap-2 sm:gap-4">
+        <div className="relative z-10 flex items-center gap-2 sm:gap-4">
           <ThemeToggle />
-          <Link to="/auth/login" className={`hidden min-h-11 items-center text-sm font-bold sm:inline-flex ${intro ? hover : 'px-2'}`}>Sign In</Link>
-          <Link to="/auth/register" className={`${solid} hidden min-h-11 py-2 sm:inline-flex ${intro ? 'rounded-full hover:shadow-[inset_0_1px_0_#fff8,0_4px_15px_#0003]' : ''}`}>Get Started {!intro && <ArrowUpRight size={15} />}</Link>
+          <Link to="/auth/login" className={`hidden min-h-11 items-center whitespace-nowrap text-sm font-bold sm:inline-flex ${hover}`}>Sign In</Link>
+          <Link to="/auth/register" className={`${solid} hidden min-h-11 whitespace-nowrap rounded-full py-2 shadow-[inset_0_1px_0_#ffffff26] sm:inline-flex`}>Get Started {!intro && <ArrowUpRight size={15} />}</Link>
           <button type="button" className={`grid size-11 place-items-center lg:hidden ${intro ? hover : 'rounded-lg'}`} aria-label={menu ? 'Close menu' : 'Open menu'} aria-expanded={menu} onClick={() => setMenu(!menu)}>{menu ? <X /> : <Menu />}</button>
         </div>
-        {menu && <nav aria-label="Mobile navigation" className={`absolute inset-x-0 top-[calc(100%+8px)] grid max-h-[calc(100svh-7rem)] overflow-y-auto overscroll-contain border p-3 shadow-xl lg:hidden ${lightNav ? 'rounded-[24px] border-line bg-panel' : intro ? 'rounded-[24px] border-white/15 bg-[#242b23]/95 backdrop-blur-xl' : 'rounded-xl border-white/15 bg-[#242b23]'}`}>
+        {menu && <nav aria-label="Mobile navigation" className={`absolute inset-x-0 top-[calc(100%+8px)] z-20 grid max-h-[calc(100svh-7rem)] overflow-y-auto overscroll-contain rounded-[24px] border p-3 shadow-xl backdrop-blur-xl lg:hidden ${lightNav ? 'border-line bg-panel/92' : 'border-white/20 bg-[#242b23]/94'}`}>
           {[...publicLinks, ['Sign In','/auth/login'], ['Get Started','/auth/register']].map(([label, url]) => <Link className={`flex min-h-11 items-center text-sm font-bold ${intro ? hover : 'rounded-md px-3 hover:bg-white/10'}`} key={label} to={url} onClick={() => setMenu(false)}>{label}</Link>)}
         </nav>}
       </div>
