@@ -1,9 +1,13 @@
+import logging
+
 from fastapi import APIRouter, HTTPException
 from supabase import AuthApiError
 
 from app.db.supabase import supabase
 from app.models import AuthRequest
 from app.schemas.auth import UserRegister, UserLogin
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
@@ -90,6 +94,11 @@ def login(user: UserLogin):
         }
 
     except AuthApiError as error:
+        logger.warning(
+            "Supabase login rejected (status=%s, code=%s)",
+            error.status,
+            error.code,
+        )
         raise HTTPException(
             status_code=401,
             detail="Invalid email or password"
