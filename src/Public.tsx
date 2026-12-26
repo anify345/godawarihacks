@@ -1,10 +1,9 @@
-import { useEffect, useState, type FormEvent, type PointerEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent, type PointerEvent } from 'react'
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronDown, CircleHelp, Clock3, Eye, EyeOff, FileText, Fingerprint, FolderOpen, Image, Link2, LockKeyhole, Menu, MessageSquare, ReceiptText, ScanSearch, ShieldCheck, X } from 'lucide-react'
 import { Link, Outlet, useLocation, useNavigate, useParams } from 'react-router'
 import { limitation, useStore } from './case-data'
 import { ThemeToggle, useTheme } from './theme'
 import { LanguageToggle, useLanguage } from './language'
-import SwarmIntro from './SwarmIntro'
 
 const police = 'https://cyberbureau.nepalpolice.gov.np/'
 const solid = 'inline-flex min-h-12 items-center justify-center gap-3 rounded-lg bg-public-action px-5 py-3 text-sm font-extrabold text-public-action-ink transition hover:bg-public-action-hover active:scale-[.98]'
@@ -105,6 +104,14 @@ export function PublicLayout() {
   </>
 }
 
+const scenes = [
+  { label: 'Introduction', tag: 'Digital incident documentation', title: ['Every digital', 'incident leaves', 'evidence.'], desc: 'One secure place to document, organise and preserve everything that happened.' },
+  { label: 'The incident', tag: 'Capture what happened', title: ['It starts with', 'a few scattered', 'clues.'], desc: 'A message, a payment receipt, a suspicious link. Give each piece of evidence a place.' },
+  { label: 'Collection', tag: 'Build an evidence collection', title: ['Bring the pieces', 'into one place.'], desc: 'Keep original files together with clear names, categories and recorded timestamps.' },
+  { label: 'Integrity', tag: 'Preserve the original', title: ['Check that the', 'bytes still match.'], desc: 'A SHA-256 digest checks file consistency against a prior digest, not authenticity.' },
+  { label: 'Timeline', tag: 'Put events in order', title: ['See the sequence.', 'Tell the story.'], desc: 'Separate when an event happened from when you wrote it down.' },
+  { label: 'Your case', tag: 'Ready to report', title: ['From confusion to', 'organised evidence.'], desc: 'Turn your files, timeline and findings into a clear report you can take to the proper authorities.' },
+]
 const files = [
   { Icon: Image, name: 'conversation.png', type: 'Screenshot' },
   { Icon: ReceiptText, name: 'wallet_receipt.pdf', type: 'Payment receipt' },
@@ -175,23 +182,57 @@ function Orbit({ phase }: { phase: number }) {
 
 function Hero() {
   const { t, language } = useLanguage()
-  return <section aria-label={t('Introducing Scamtrace')} className="relative isolate flex min-h-svh flex-col overflow-hidden bg-hero text-hero-ink [background:var(--hero-background)] pt-[112px]">
-    <div className={`${wrap} grid grow content-center items-center pb-4 md:grid-cols-[1fr_1.05fr] md:pb-6`}>
-      <div className="relative z-10 min-w-0 pt-7 md:pt-0">
-        <p className="mb-5 flex items-center gap-2.5 text-sm font-bold text-hero-detail sm:mb-7"><span className="size-1.5 shrink-0 rounded-full bg-current" />{t('Digital incident documentation')}</p>
-        <h1 tabIndex={-1} className={`w-fit font-extrabold focus-visible:outline-2 focus-visible:outline-offset-4 ${language === 'ne' ? 'text-[clamp(2.25rem,5vw,4.25rem)] leading-[1.2]' : 'text-[clamp(2.85rem,6vw,5.95rem)] leading-[1.01] tracking-[-.064em]'}`}>
-          {t('Every digital')}{' '}<br className="hidden md:block" />{t('incident leaves')}{' '}<span className="block text-hero-detail">{t('evidence.')}</span>
-        </h1>
-        <p className="mt-5 max-w-[410px] text-base leading-relaxed text-hero-muted sm:text-lg">{t('Organise and preserve what happened. Keep case notes, files, and timelines together.')}</p>
-        <div className="mt-7 flex flex-wrap gap-3 sm:mt-8">
-          <Link className={`${solid} whitespace-nowrap`} to="/auth/register">{t('Create Your Case')}</Link>
-          <Link className={`${outline} whitespace-nowrap`} to="/#how">{t('Explore How It Works')}</Link>
+  const ref = useRef<HTMLElement>(null)
+  const [progress, setProgress] = useState(0)
+  useEffect(() => {
+    const active = matchMedia('(min-width: 900px) and (prefers-reduced-motion: no-preference)')
+    let frame = 0
+    const compute = () => {
+      frame = 0
+      if (!active.matches || !ref.current) { setProgress(0); return }
+      const { top, height } = ref.current.getBoundingClientRect()
+      const pinned = ref.current.firstElementChild?.getBoundingClientRect().height || innerHeight
+      setProgress(Math.max(0, Math.min(1, -top / Math.max(1, height - pinned))))
+    }
+    const request = () => { if (!frame) frame = requestAnimationFrame(compute) }
+    request()
+    window.addEventListener('scroll', request, { passive: true }); window.addEventListener('resize', request); active.addEventListener('change', request)
+    return () => { cancelAnimationFrame(frame); window.removeEventListener('scroll', request); window.removeEventListener('resize', request); active.removeEventListener('change', request) }
+  }, [])
+  const phase = clamp((progress - .035) / .925) * 5
+  const index = Math.round(phase)
+  const textX = sample(phase, [0, 5, 1, 7, 0, 4])
+  const textY = sample(phase, [0, -42, 38, -38, 35, 0])
+  return <section ref={ref} aria-label={t('Introducing Scamtrace')} className="relative bg-hero text-hero-ink min-[900px]:motion-safe:h-[365svh]">
+    <div className="relative isolate flex min-h-svh flex-col overflow-hidden [background:var(--hero-background)] pt-[112px] min-[900px]:motion-safe:sticky min-[900px]:motion-safe:top-0">
+      <div className={`${wrap} grid grow content-center items-center pb-4 min-[900px]:grid-cols-[1fr_1.05fr] min-[900px]:pb-6`}>
+        <div className="relative z-10 min-w-0 pt-7 min-[900px]:pt-0" style={{ transform: `translate3d(${textX}%, ${textY}px, 0)` }}>
+          <h1 className="sr-only">{t('Every digital incident leaves evidence.')}</h1>
+          <div className="grid">
+            {scenes.map((scene, i) => {
+              const weight = sceneWeight(phase, i)
+              const opacity = weight ** 1.65
+              const active = i === index
+              return <div key={scene.label} aria-hidden={!active} className={`col-start-1 row-start-1 self-end ${i ? 'hidden min-[900px]:motion-safe:block' : ''} ${active ? '' : 'pointer-events-none select-none'}`} style={{ opacity, transform:`translate3d(${(1 - weight) * (i < phase ? -12 : 14)}px, ${(1 - weight) * (i < phase ? -27 : 28)}px, 0) scale(${.975 + weight * .025})`, transformOrigin:'left center' }}>
+                <div className={`${eyebrow} mb-5 inline-flex max-w-full items-center gap-2.5 rounded-full border border-hero-detail/25 bg-hero-detail/[.07] px-3.5 py-2 text-hero-detail sm:mb-7`}><span className="size-1.5 shrink-0 rounded-full bg-current" />{t(scene.tag)}</div>
+                <p aria-hidden={i === 0 || undefined} className={`font-extrabold ${language === 'ne' ? 'text-[clamp(2.25rem,6vw,3.5rem)] leading-[1.2] min-[900px]:text-[clamp(2.5rem,3.8vw,4.25rem)]' : 'text-[clamp(2.85rem,8vw,4.65rem)] leading-[1.01] tracking-[-.064em] min-[900px]:text-[clamp(3.3rem,5.65vw,5.95rem)]'}`}>{scene.title.map((line, lineIndex) => <span key={line} className={`block ${lineIndex === scene.title.length - 1 ? 'text-hero-detail' : ''}`}>{t(line)}</span>)}</p>
+                <p className="mt-5 max-w-[410px] text-base leading-relaxed text-hero-muted sm:text-lg">{t(scene.desc)}</p>
+              </div>
+            })}
+          </div>
+          <div className="mt-7 flex flex-wrap gap-3 sm:mt-8">
+            <Link className={`${solid} whitespace-nowrap`} to="/auth/register">{t(index === 5 ? 'Start Documenting Your Incident' : 'Create Your Case')}</Link>
+            <Link className={`${outline} whitespace-nowrap`} to="/#how">{t('Explore How It Works')}</Link>
+          </div>
+        </div>
+        <Orbit phase={phase} />
+      </div>
+      <div className={`${wrap} relative z-10 pb-5`}>
+        <div className="flex items-center justify-between gap-4 border-t border-hero-detail/25 pt-3">
+          <Link to="/#problem" className={`${eyebrow} inline-flex min-h-11 items-center text-hero-muted underline-offset-4 hover:underline`}>{t('Scroll to explore')}</Link>
+          <div className="hidden items-center gap-3 min-[900px]:motion-safe:flex"><span className="font-mono text-xs text-hero-muted">{t(scenes[index].label)}</span><span aria-hidden="true" className="flex items-center gap-1.5">{scenes.map((scene, i) => <span key={scene.label} className="h-1 w-3 rounded-full bg-hero-detail" style={{ opacity:.24 + .76 * sceneWeight(phase, i), transform:`scaleX(${.68 + .32 * sceneWeight(phase, i)})` }} />)}</span></div>
         </div>
       </div>
-      <Orbit phase={0} />
-    </div>
-    <div className={`${wrap} relative z-10 pb-5`}>
-      <div className="border-t border-hero-detail/25 pt-3"><Link to="/#problem" className="inline-flex min-h-11 items-center text-sm font-bold text-hero-muted underline-offset-4 hover:underline">{t('Scroll to explore')}</Link></div>
     </div>
   </section>
 }
@@ -219,7 +260,7 @@ export function Home() {
   const { mode } = useTheme()
   const { t } = useLanguage()
   return <main>
-    <SwarmIntro><Hero /></SwarmIntro>
+    <Hero />
     <section id="problem" className={`${wrap} scroll-mt-28 bg-paper py-16 sm:py-22`}>
       <SectionLabel label="The problem" />
       <h2 className="mt-4 max-w-[780px] text-[clamp(2.15rem,4.5vw,4.25rem)] leading-[1.05] font-extrabold tracking-[-.055em]">{t('When a digital scam happens,')}{' '}<span className="text-detail">{t('evidence gets scattered.')}</span></h2>
