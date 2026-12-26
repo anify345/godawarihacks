@@ -160,6 +160,8 @@ export interface Config {
     media: Media;
     folders: Folder;
     tags: Tag;
+    'user-allegations': UserAllegation;
+    'verified-cybercrimes': VerifiedCybercrime;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -172,6 +174,8 @@ export interface Config {
     media: MediaSelect<false> | MediaSelect<true>;
     folders: FoldersSelect<false> | FoldersSelect<true>;
     tags: TagsSelect<false> | TagsSelect<true>;
+    'user-allegations': UserAllegationsSelect<false> | UserAllegationsSelect<true>;
+    'verified-cybercrimes': VerifiedCybercrimesSelect<false> | VerifiedCybercrimesSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -327,6 +331,74 @@ export interface Tag {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "user-allegations".
+ */
+export interface UserAllegation {
+  id: string;
+  title: string;
+  category:
+    | 'Phishing'
+    | 'Digital wallet fraud'
+    | 'Bank impersonation'
+    | 'Online shopping fraud'
+    | 'Social media impersonation'
+    | 'Account takeover'
+    | 'Other';
+  /**
+   * Unverified submission. Do not copy private or identifying information into the public directory.
+   */
+  description: string;
+  reviewState: 'pending' | 'reviewed' | 'dismissed';
+  reviewNotes?: string | null;
+  createdBy?: {
+    relationTo: 'admins';
+    value: string | Admin;
+  } | null;
+  updatedBy?: {
+    relationTo: 'admins';
+    value: string | Admin;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "verified-cybercrimes".
+ */
+export interface VerifiedCybercrime {
+  id: string;
+  title: string;
+  category:
+    | 'Phishing'
+    | 'Digital wallet fraud'
+    | 'Bank impersonation'
+    | 'Online shopping fraud'
+    | 'Social media impersonation'
+    | 'Account takeover'
+    | 'Other';
+  /**
+   * Write a redacted public summary supported by the source. Do not include personal information, private evidence, or unsupported allegations.
+   */
+  summary: string;
+  /**
+   * Name of the public authority or other reliable public source that supports the summary.
+   */
+  sourceName: string;
+  sourceUrl: string;
+  createdBy?: {
+    relationTo: 'admins';
+    value: string | Admin;
+  } | null;
+  updatedBy?: {
+    relationTo: 'admins';
+    value: string | Admin;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -364,6 +436,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'tags';
         value: string | Tag;
+      } | null)
+    | ({
+        relationTo: 'user-allegations';
+        value: string | UserAllegation;
+      } | null)
+    | ({
+        relationTo: 'verified-cybercrimes';
+        value: string | VerifiedCybercrime;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -513,6 +593,37 @@ export interface TagsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "user-allegations_select".
+ */
+export interface UserAllegationsSelect<T extends boolean = true> {
+  title?: T;
+  category?: T;
+  description?: T;
+  reviewState?: T;
+  reviewNotes?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "verified-cybercrimes_select".
+ */
+export interface VerifiedCybercrimesSelect<T extends boolean = true> {
+  title?: T;
+  category?: T;
+  summary?: T;
+  sourceName?: T;
+  sourceUrl?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv_select".
  */
 export interface PayloadKvSelect<T extends boolean = true> {
@@ -594,7 +705,7 @@ export interface CollectionsWidget {
 export interface CollectionQueryWidget {
   data?: {
     title?: string | null;
-    relatedCollection: 'admins' | 'media' | 'folders' | 'tags';
+    relatedCollection: 'admins' | 'media' | 'folders' | 'tags' | 'user-allegations' | 'verified-cybercrimes';
     where?:
       | {
           [k: string]: unknown;
@@ -616,7 +727,8 @@ export interface CollectionQueryWidget {
  */
 export interface ActivityWidget {
   data?: {
-    excludedCollections?: ('admins' | 'media' | 'folders' | 'tags')[] | null;
+    excludedCollections?:
+      ('admins' | 'media' | 'folders' | 'tags' | 'user-allegations' | 'verified-cybercrimes')[] | null;
   };
   width: 'small' | 'medium' | 'large' | 'x-large' | 'full';
 }
