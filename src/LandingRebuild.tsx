@@ -1,14 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLanguage } from './language'
 
-const key = 'scamtrace-landing-rebuild'
 const duration = 6250
 const motion = '(prefers-reduced-motion: reduce)'
 let completedInMemory = false
 
 export function canPlayRebuild() {
-  if (matchMedia(motion).matches || completedInMemory) return false
-  try { return sessionStorage.getItem(key) !== 'seen' } catch { return true }
+  return !completedInMemory && !matchMedia(motion).matches
 }
 
 type Stop = readonly [time: number, x: number, y: number]
@@ -141,7 +139,6 @@ export default function LandingRebuild({ onFinish }: { onFinish: (restoreFocus: 
 
   function complete() {
     completedInMemory = true
-    try { sessionStorage.setItem(key, 'seen') } catch { /* The current page still completes. */ }
     onFinishRef.current(document.activeElement === skip.current)
   }
 
