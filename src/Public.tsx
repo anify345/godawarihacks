@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { ArrowDown, ArrowDownRight, ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronDown, CircleHelp, Clock3, Eye, EyeOff, FileText, Fingerprint, FolderOpen, Image, Link2, LockKeyhole, Menu, MessageSquare, ReceiptText, ScanSearch, ShieldCheck, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronDown, CircleHelp, Clock3, Eye, EyeOff, FileText, Fingerprint, FolderOpen, Image, Link2, LockKeyhole, Menu, MessageSquare, ReceiptText, ScanSearch, ShieldCheck, X } from 'lucide-react'
 import { Link, Outlet, useLocation, useNavigate, useParams } from 'react-router'
 import { limitation, useStore } from './case-data'
 import { ThemeToggle, useTheme } from './theme'
@@ -9,9 +9,9 @@ const solid = 'inline-flex min-h-12 items-center justify-center gap-3 rounded-lg
 const outline = 'inline-flex min-h-12 items-center justify-center gap-3 rounded-lg border border-hero-ink/25 bg-hero-ink/[.035] px-5 py-3 text-sm font-bold text-hero-ink transition hover:bg-hero-ink/10 active:scale-[.98]'
 const wrap = 'mx-auto w-full max-w-[1440px] px-6 sm:px-10 lg:px-[4.45%]'
 const eyebrow = 'font-mono text-xs font-medium uppercase tracking-[.17em]'
-export function Brand({ light = false }: { light?: boolean }) {
+export function Brand({ light = false, wordmarkOnly = false }: { light?: boolean; wordmarkOnly?: boolean }) {
   return <Link to="/" aria-label="Scamtrace home" className={`inline-flex min-h-11 items-center gap-2.5 ${light ? 'text-[#f2f2e8]' : 'text-ink'}`}>
-    <span className={`grid size-9 place-items-center rounded-[9px] border ${light ? 'border-[#83916b]/40 bg-[#b2bf91]/[.09] text-moss' : 'border-[#a8b491]/55 bg-[#e5ead8] text-[#38482e]'}`}><ShieldCheck size={21} strokeWidth={1.65} /></span>
+    {!wordmarkOnly && <span className={`grid size-9 place-items-center rounded-[9px] border ${light ? 'border-[#83916b]/40 bg-[#b2bf91]/[.09] text-moss' : 'border-[#a8b491]/55 bg-[#e5ead8] text-[#38482e]'}`}><ShieldCheck size={21} strokeWidth={1.65} /></span>}
     <span className="text-[17px] font-extrabold tracking-[.105em]">SCAMTRACE</span>
   </Link>
 }
@@ -36,7 +36,7 @@ export function PublicLayout() {
   return <>
     <header className={`${wrap} absolute inset-x-0 top-0 z-40 pt-4 sm:pt-6`}>
       <div className={`relative flex min-h-[70px] items-center justify-between border px-3 backdrop-blur-xl sm:px-5 ${lightNav ? 'rounded-[30px] border-control-line/55 bg-panel/80 text-ink shadow-[inset_0_1px_0_#fff9,0_6px_20px_#1c261b14]' : intro ? 'rounded-[30px] border-[#a5b393]/18 bg-[linear-gradient(155deg,#f0ffe018,#f0ffe007_48%,#e4f6cd12)] text-[#f0f0e9] shadow-[inset_0_1px_0_#e9f3de26,0_12px_35px_#0003] transition-[border-color,box-shadow] duration-200 hover:border-[#d7e5c0]/32 hover:shadow-[inset_0_1px_0_#e9f3de40,0_14px_38px_#0004]' : 'rounded-[16px] border-[#a5b393]/18 bg-[#252b24]/80 text-[#f0f0e9] shadow-[0_12px_35px_#0003]'}`}>
-        <Brand light={!lightNav} />
+        <Brand light={!lightNav} wordmarkOnly={intro} />
         <nav aria-label="Public navigation" className={`hidden items-center lg:flex ${intro ? 'gap-1.5' : 'gap-9'}`}>{publicLinks.map(([label, url]) => {
           const current = `${pathname}${hash}` === url
           return <Link key={label} aria-current={current ? 'page' : undefined} to={url} className={`inline-flex min-h-11 items-center text-sm font-bold ${intro ? hover : 'transition-colors'} ${lightNav ? (current ? 'bg-soft text-detail' : 'text-ink') : `hover:text-white ${current ? 'text-moss' : 'text-[#c6cbc0]'}`}`}>{label}</Link>
@@ -44,7 +44,7 @@ export function PublicLayout() {
         <div className="flex items-center gap-2 sm:gap-4">
           <ThemeToggle />
           <Link to="/auth/login" className={`hidden min-h-11 items-center text-sm font-bold sm:inline-flex ${intro ? hover : 'px-2'}`}>Sign In</Link>
-          <Link to="/auth/register" className={`${solid} hidden min-h-11 py-2 sm:inline-flex ${intro ? 'rounded-full hover:shadow-[inset_0_1px_0_#fff8,0_4px_15px_#0003]' : ''}`}>Get Started <ArrowUpRight size={15} /></Link>
+          <Link to="/auth/register" className={`${solid} hidden min-h-11 py-2 sm:inline-flex ${intro ? 'rounded-full hover:shadow-[inset_0_1px_0_#fff8,0_4px_15px_#0003]' : ''}`}>Get Started {!intro && <ArrowUpRight size={15} />}</Link>
           <button type="button" className={`grid size-11 place-items-center lg:hidden ${intro ? hover : 'rounded-lg'}`} aria-label={menu ? 'Close menu' : 'Open menu'} aria-expanded={menu} onClick={() => setMenu(!menu)}>{menu ? <X /> : <Menu />}</button>
         </div>
         {menu && <nav aria-label="Mobile navigation" className={`absolute inset-x-0 top-[calc(100%+8px)] grid border p-3 shadow-xl lg:hidden ${lightNav ? 'rounded-[24px] border-line bg-panel' : intro ? 'rounded-[24px] border-white/15 bg-[#242b23]/95 backdrop-blur-xl' : 'rounded-xl border-white/15 bg-[#242b23]'}`}>
@@ -171,15 +171,15 @@ function Hero() {
             })}
           </div>
           <div className="mt-7 flex flex-wrap gap-3 sm:mt-8">
-            <Link className={solid} to="/auth/register">{index === 5 ? 'Start Documenting Your Incident' : 'Create Your Case'} <ArrowUpRight size={17} /></Link>
-            <Link className={outline} to="/#how">Explore How It Works <ArrowDownRight size={16} /></Link>
+            <Link className={solid} to="/auth/register">{index === 5 ? 'Start Documenting Your Incident' : 'Create Your Case'}</Link>
+            <Link className={outline} to="/#how">Explore How It Works</Link>
           </div>
         </div>
         <Orbit phase={phase} />
       </div>
       <div className={`${wrap} relative z-10 pb-5`}>
         <div className="flex items-center justify-between gap-4 border-t border-hero-detail/25 pt-3">
-          <Link to="/#problem" aria-label="Skip to the next section" className="group inline-flex min-h-11 min-w-11 items-center gap-3 text-hero-muted"><span className="grid size-8 place-items-center rounded-full border border-hero-detail/35 transition group-hover:bg-hero-detail/10"><ArrowDown size={14} /></span><span className={`${eyebrow} hidden min-[375px]:inline`}>Scroll to explore</span></Link>
+          <Link to="/#problem" className={`${eyebrow} inline-flex min-h-11 items-center text-hero-muted underline-offset-4 hover:underline`}>Scroll to explore</Link>
           <div className="hidden items-center gap-3 min-[900px]:motion-safe:flex"><span className="font-mono text-xs text-hero-muted">{scenes[index].label}</span><span aria-hidden="true" className="flex items-center gap-1.5">{scenes.map((scene, i) => <span key={scene.label} className="h-1 w-3 rounded-full bg-hero-detail" style={{ opacity:.24 + .76 * sceneWeight(phase, i), transform:`scaleX(${.68 + .32 * sceneWeight(phase, i)})` }} />)}</span></div>
         </div>
       </div>
