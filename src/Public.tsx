@@ -15,8 +15,8 @@ export function Brand({ light = false, full = false }: { light?: boolean; full?:
   const { t } = useLanguage()
   const [imageFailed, setImageFailed] = useState(false)
   return <Link to="/" aria-label={t('Lekha home')} className={`inline-flex min-h-11 items-center gap-2 ${light ? 'text-[#f2f2e8]' : 'text-ink'}`}>
-    {!imageFailed && <img src={full ? '/lekha-logo.webp' : '/lekha-icon.webp'} alt="" width={full ? 88 : 36} height={full ? 83 : 36} loading={full ? 'lazy' : undefined} onError={() => setImageFailed(true)} className="shrink-0 rounded-lg bg-[#f3f0e5]" />}
-    {(!full || imageFailed) && <span className="text-[17px] font-extrabold tracking-[.105em]">LEKHA</span>}
+    {!imageFailed && <img src={full ? '/lekha-logo.webp' : '/lekha-icon.webp'} alt="" width={full ? 88 : 36} height={full ? 79 : 36} loading={full ? 'lazy' : undefined} onError={() => setImageFailed(true)} className="shrink-0" />}
+    <span className="text-[17px] font-extrabold tracking-[.105em]">LEKHA</span>
   </Link>
 }
 const publicLinks = [['Home', '/'], ['How It Works', '/#how'], ['Features', '/#features'], ['Digital Safety', '/safety']]
