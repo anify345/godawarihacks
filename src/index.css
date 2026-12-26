@@ -1,9 +1,9 @@
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap');
 @import 'tailwindcss';
 
 @theme {
-  --font-sans: 'Manrope', sans-serif;
-  --font-mono: 'IBM Plex Mono', monospace;
+  --font-sans: 'Manrope', 'Noto Sans Devanagari', sans-serif;
+  --font-mono: 'IBM Plex Mono', 'Noto Sans Devanagari', monospace;
   --color-ink: #232d21;
   --color-paper: #f3f5eb;
   --color-muted: #4e5c48;

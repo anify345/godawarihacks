@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronDown, CircleHelp, Cl
 import { Link, Outlet, useLocation, useNavigate, useParams } from 'react-router'
 import { limitation, useStore } from './case-data'
 import { ThemeToggle, useTheme } from './theme'
+import { LanguageToggle, useLanguage } from './language'
 
 const police = 'https://cyberbureau.nepalpolice.gov.np/'
 const solid = 'inline-flex min-h-12 items-center justify-center gap-3 rounded-lg bg-public-action px-5 py-3 text-sm font-extrabold text-public-action-ink transition hover:bg-public-action-hover active:scale-[.98]'
@@ -10,7 +11,8 @@ const outline = 'inline-flex min-h-12 items-center justify-center gap-3 rounded-
 const wrap = 'mx-auto w-full max-w-[1440px] px-6 sm:px-10 lg:px-[4.45%]'
 const eyebrow = 'font-mono text-xs font-medium uppercase tracking-[.17em]'
 export function Brand({ light = false, wordmarkOnly = false }: { light?: boolean; wordmarkOnly?: boolean }) {
-  return <Link to="/" aria-label="Scamtrace home" className={`inline-flex min-h-11 items-center gap-2.5 ${light ? 'text-[#f2f2e8]' : 'text-ink'}`}>
+  const { t } = useLanguage()
+  return <Link to="/" aria-label={t('Scamtrace home')} className={`inline-flex min-h-11 items-center gap-2.5 ${light ? 'text-[#f2f2e8]' : 'text-ink'}`}>
     {!wordmarkOnly && <span className={`grid size-9 place-items-center rounded-[9px] border ${light ? 'border-[#83916b]/40 bg-[#b2bf91]/[.09] text-moss' : 'border-[#a8b491]/55 bg-[#e5ead8] text-[#38482e]'}`}><ShieldCheck size={21} strokeWidth={1.65} /></span>}
     <span className="text-[17px] font-extrabold tracking-[.105em]">SCAMTRACE</span>
   </Link>
@@ -54,6 +56,7 @@ function reflectNavbar(event: PointerEvent<HTMLDivElement>) {
 }
 
 export function PublicLayout() {
+  const { t } = useLanguage()
   const location = useLocation()
   const [menu, setMenu] = useState(false)
   const { mode } = useTheme()
@@ -76,22 +79,24 @@ export function PublicLayout() {
         <feDisplacementMap in="SourceGraphic" in2="curvature" scale="18" xChannelSelector="R" yChannelSelector="G" />
       </filter></defs>
     </svg>
-    <header className={`${wrap} pointer-events-none fixed inset-x-0 top-0 z-40 pt-4 sm:pt-6`}>
+    <header className={`${wrap} pointer-events-none fixed inset-x-0 top-0 z-40 pt-4 max-sm:px-3 sm:pt-6`}>
       <div onPointerMove={reflectNavbar} className={`group/nav-glass pointer-events-auto relative flex min-h-[70px] items-center justify-between rounded-[28px] px-3 sm:px-5 ${lightNav ? 'text-ink shadow-[0_8px_24px_-12px_#263c3170,0_2px_6px_#263c311f]' : 'text-[#f0f0e9] shadow-[0_10px_28px_-12px_#000b,0_2px_6px_#0004]'}`}>
         <NavbarGlass light={lightNav} />
         <div className="relative z-10"><Brand light={!lightNav} wordmarkOnly={intro} /></div>
-        <nav aria-label="Public navigation" className="relative z-10 hidden items-center gap-1.5 lg:flex">{publicLinks.map(([label, url]) => {
+        <nav aria-label={t('Public navigation')} className="relative z-10 hidden items-center gap-1.5 xl:flex">{publicLinks.map(([label, url]) => {
           const current = `${pathname}${hash}` === url
-          return <Link key={label} aria-current={current ? 'page' : undefined} to={url} className={`inline-flex min-h-11 items-center whitespace-nowrap text-sm font-bold ${hover} ${lightNav ? (current ? 'bg-[#dbe7d2]/65 text-detail' : 'text-ink') : `hover:text-white ${current ? 'bg-white/10 text-[#dce8c7]' : 'text-[#e1e8dd]'}`}`}>{label}</Link>
+          return <Link key={label} aria-current={current ? 'page' : undefined} to={url} className={`inline-flex min-h-11 items-center whitespace-nowrap text-sm font-bold ${hover} ${lightNav ? (current ? 'bg-[#dbe7d2]/65 text-detail' : 'text-ink') : `hover:text-white ${current ? 'bg-white/10 text-[#dce8c7]' : 'text-[#e1e8dd]'}`}`}>{t(label)}</Link>
         })}</nav>
-        <div className="relative z-10 flex items-center gap-2 sm:gap-4">
+        <div className="relative z-10 flex items-center gap-1 sm:gap-3">
+          <LanguageToggle className="hidden min-[440px]:inline-flex" />
           <ThemeToggle />
-          <Link to="/auth/login" className={`hidden min-h-11 items-center whitespace-nowrap text-sm font-bold sm:inline-flex ${hover}`}>Sign In</Link>
-          <Link to="/auth/register" className={`${solid} hidden min-h-11 whitespace-nowrap rounded-full py-2 shadow-[inset_0_1px_0_#ffffff26] sm:inline-flex`}>Get Started {!intro && <ArrowUpRight size={15} />}</Link>
-          <button type="button" className={`grid size-11 place-items-center lg:hidden ${intro ? hover : 'rounded-lg'}`} aria-label={menu ? 'Close menu' : 'Open menu'} aria-expanded={menu} onClick={() => setMenu(!menu)}>{menu ? <X /> : <Menu />}</button>
+          <Link to="/auth/login" className={`hidden min-h-11 items-center whitespace-nowrap text-sm font-bold md:inline-flex ${hover}`}>{t('Sign In')}</Link>
+          <Link to="/auth/register" className={`${solid} hidden min-h-11 whitespace-nowrap rounded-full py-2 shadow-[inset_0_1px_0_#ffffff26] md:inline-flex`}>{t('Get Started')} {!intro && <ArrowUpRight size={15} />}</Link>
+          <button type="button" className={`grid size-11 place-items-center xl:hidden ${intro ? hover : 'rounded-lg'}`} aria-label={t(menu ? 'Close menu' : 'Open menu')} aria-expanded={menu} onClick={() => setMenu(!menu)}>{menu ? <X /> : <Menu />}</button>
         </div>
-        {menu && <nav aria-label="Mobile navigation" className={`absolute inset-x-0 top-[calc(100%+8px)] z-20 grid max-h-[calc(100svh-7rem)] overflow-y-auto overscroll-contain rounded-[24px] border p-3 shadow-xl backdrop-blur-xl lg:hidden ${lightNav ? 'border-line bg-panel/92' : 'border-white/20 bg-[#242b23]/94'}`}>
-          {[...publicLinks, ['Sign In','/auth/login'], ['Get Started','/auth/register']].map(([label, url]) => <Link className={`flex min-h-11 items-center text-sm font-bold ${intro ? hover : 'rounded-md px-3 hover:bg-white/10'}`} key={label} to={url} onClick={() => setMenu(false)}>{label}</Link>)}
+        {menu && <nav aria-label={t('Mobile navigation')} className={`absolute inset-x-0 top-[calc(100%+8px)] z-20 grid max-h-[calc(100svh-7rem)] overflow-y-auto overscroll-contain rounded-[24px] border p-3 shadow-xl backdrop-blur-xl xl:hidden ${lightNav ? 'border-line bg-panel/92' : 'border-white/20 bg-[#242b23]/94'}`}>
+          {[...publicLinks, ['Sign In','/auth/login'], ['Get Started','/auth/register']].map(([label, url]) => <Link className={`flex min-h-11 items-center text-sm font-bold ${intro ? hover : 'rounded-md px-3 hover:bg-white/10'}`} key={label} to={url} onClick={() => setMenu(false)}>{t(label)}</Link>)}
+          <LanguageToggle className="mt-2 min-[440px]:hidden" />
         </nav>}
       </div>
     </header>
@@ -120,6 +125,7 @@ function sample(phase: number, values: number[]) {
 }
 function sceneWeight(phase: number, scene: number) { return 1 - ease((Math.abs(phase - scene) - .19) / .62) }
 function Orbit({ phase }: { phase: number }) {
+  const { t } = useLanguage()
   const pull = ease((phase - .95) / 1.15), spread = ease(phase) * (1 - pull)
   const integrity = sceneWeight(phase, 3), timeline = sceneWeight(phase, 4), fileWeight = 1 - integrity - timeline
   return <div aria-hidden="true" className="pointer-events-none relative mx-auto aspect-[1.13] w-full max-w-[700px] select-none text-art-ink" style={{ transform: `translate3d(${sample(phase, [0, 2, -3, -2, 2, -4])}%, ${sample(phase, [0, 4, -3, 3, -4, 1])}%, 0) scale(${sample(phase, [1, 1.04, 1.04, 1.10, 1.03, 1.08])})` }}>
@@ -144,24 +150,24 @@ function Orbit({ phase }: { phase: number }) {
       <g stroke="#bdcba0" strokeOpacity=".64"><path d="M85 122v14m-7-7h14m491 280v14m-7-7h14M155 478v12m-6-6h12M573 90v12m-6-6h12"/><circle cx="113" cy="237" r="7"/><circle cx="573" cy="377" r="7"/></g>
     </svg>
     <span className="absolute left-[10%] top-[30%] font-mono text-[12px] tracking-wide text-hero-muted">+</span>
-    <span className="absolute bottom-[13%] right-[13%] hidden font-mono text-xs tracking-[.13em] text-hero-muted sm:block">CASE RECORD</span>
+    <span className="absolute bottom-[13%] right-[13%] hidden font-mono text-xs tracking-[.13em] text-hero-muted sm:block">{t('CASE RECORD')}</span>
     <div className="absolute left-[23%] top-[27%] w-[58%] border border-art-line p-[3.1%] backdrop-blur-xl [background:var(--art-panel)] [box-shadow:var(--art-depth)]" style={{ transform: `translate3d(0, ${sample(phase, [0, 3, -2, -3, -2, 0])}%, 0) rotate(${sample(phase, [-9, -13, -3, 0, 2, -2])}deg) scale(${sample(phase, [1, .94, 1.03, 1.06, 1.02, 1.08])})`, borderRadius: `${sample(phase, [14, 16, 21, 27, 19, 24])}px` }}>
       <div className="mb-[7%] flex items-center gap-2">
         <div className="grid size-8 shrink-0 place-items-center rounded-lg border border-art-line bg-art-mark text-art-accent sm:size-10"><FolderOpen className="size-4 sm:size-5" strokeWidth={1.6} /></div>
         <div className="min-w-0">
-          <div className="font-mono text-xs font-medium tracking-[.08em] text-art-muted">CASE FILE</div>
-          <div className="grid text-sm font-extrabold sm:text-lg">{[['Incident workspace', fileWeight], ['Integrity check', integrity], ['Incident timeline', timeline]].map(([name, opacity]) => <span key={name} className="col-start-1 row-start-1 truncate" style={{ opacity:Number(opacity) }}>{name}</span>)}</div>
+          <div className="font-mono text-xs font-medium tracking-[.08em] text-art-muted">{t('CASE FILE')}</div>
+          <div className="grid text-sm font-extrabold sm:text-lg">{([['Incident workspace', fileWeight], ['Integrity check', integrity], ['Incident timeline', timeline]] as const).map(([name, opacity]) => <span key={name} className="col-start-1 row-start-1 truncate" style={{ opacity }}>{t(name)}</span>)}</div>
         </div>
       </div>
       <div className="grid">
-        <div className="col-start-1 row-start-1 grid h-full content-center gap-2 rounded-lg border border-art-line/45 bg-art-row p-3" style={{ opacity: integrity, transform: `scale(${.93 + .07 * integrity})` }}><Fingerprint size={22} className="text-art-accent" /><span className="text-sm font-bold">Digest matches</span></div>
+        <div className="col-start-1 row-start-1 grid h-full content-center gap-2 rounded-lg border border-art-line/45 bg-art-row p-3" style={{ opacity: integrity, transform: `scale(${.93 + .07 * integrity})` }}><Fingerprint size={22} className="text-art-accent" /><span className="text-sm font-bold">{t('Digest matches')}</span></div>
         <div className="col-start-1 row-start-1 space-y-1.5" style={{ opacity:1 - integrity, transform:`scale(${1 - integrity * .06})` }}>{files.map(({ Icon, name, type }, i) => <div key={name} className="flex items-center gap-2 rounded-md border border-art-line/45 bg-art-row p-[2.6%]" style={{ transform: `translateX(${timeline * (i - 1) * 5}%)` }}>
           <Icon size={15} className="shrink-0 text-art-accent" strokeWidth={1.55} />
-          <div className="grid min-w-0 grow text-xs font-bold sm:text-sm"><span className="col-start-1 row-start-1 truncate" style={{ opacity: 1 - timeline }}>{name}</span><span className="col-start-1 row-start-1 truncate" style={{ opacity: timeline }}>{type}</span><div className="hidden font-mono text-xs font-normal text-art-muted sm:block">{type}</div></div>
+          <div className="grid min-w-0 grow text-xs font-bold sm:text-sm"><span lang="en" className="col-start-1 row-start-1 truncate" style={{ opacity: 1 - timeline }}>{name}</span><span className="col-start-1 row-start-1 truncate" style={{ opacity: timeline }}>{t(type)}</span><div className="hidden font-mono text-xs font-normal text-art-muted sm:block">{t(type)}</div></div>
           <div className="grid shrink-0 text-art-accent"><Check size={14} className="col-start-1 row-start-1" style={{ opacity:1 - timeline }} /><Clock3 size={14} className="col-start-1 row-start-1" style={{ opacity:timeline }} /></div>
         </div>)}</div>
       </div>
-      <div className="mt-[5%] flex items-center gap-1.5 font-mono text-xs text-art-accent"><span className="size-1.5 rounded-full bg-current" /><span className="grid"><span className="col-start-1 row-start-1" style={{opacity:1-timeline}}>Originals preserved</span><span className="col-start-1 row-start-1" style={{opacity:timeline}}>Events recorded</span></span></div>
+      <div className="mt-[5%] flex items-center gap-1.5 font-mono text-xs text-art-accent"><span className="size-1.5 rounded-full bg-current" /><span className="grid"><span className="col-start-1 row-start-1" style={{opacity:1-timeline}}>{t('Originals preserved')}</span><span className="col-start-1 row-start-1" style={{opacity:timeline}}>{t('Events recorded')}</span></span></div>
     </div>
     {[
       { Icon: MessageSquare, label: 'Conversation', detail: 'Message screenshot', position: 'right-[1%] top-[16%]', x: -80, y: 100, rotate: 10 },
@@ -169,12 +175,13 @@ function Orbit({ phase }: { phase: number }) {
       { Icon: Link2, label: 'Suspicious link', detail: 'URL indicator', position: 'bottom-[17%] right-[1%]', x: -85, y: -85, rotate: 8 },
     ].map(({ Icon, label, detail, position, x, y, rotate }) => <div key={label} className={`absolute ${position} flex items-center gap-2 rounded-lg border border-art-line p-2 text-xs backdrop-blur-md [background:var(--art-float)] [box-shadow:var(--art-depth)] sm:gap-2.5 sm:p-3`} style={{ opacity: 1 - pull, transform: `translate3d(${x * (pull - spread * .12)}%, ${y * (pull - spread * .22)}%, 0) rotate(${rotate * (1 - pull) + spread * 3}deg) scale(${1 + .06 * spread - .36 * pull})` }}>
       <span className="grid size-7 shrink-0 place-items-center rounded-md border border-art-line bg-art-mark text-art-accent sm:size-9"><Icon size={16} strokeWidth={1.6} /></span>
-      <span><b className="block sm:text-sm">{label}</b><span className="hidden font-mono text-xs text-art-muted sm:block">{detail}</span></span>
+      <span><b className="block sm:text-sm">{t(label)}</b><span className="hidden font-mono text-xs text-art-muted sm:block">{t(detail)}</span></span>
     </div>)}
   </div>
 }
 
 function Hero() {
+  const { t, language } = useLanguage()
   const ref = useRef<HTMLElement>(null)
   const [progress, setProgress] = useState(0)
   useEffect(() => {
@@ -196,34 +203,34 @@ function Hero() {
   const index = Math.round(phase)
   const textX = sample(phase, [0, 5, 1, 7, 0, 4])
   const textY = sample(phase, [0, -42, 38, -38, 35, 0])
-  return <section ref={ref} aria-label="Introducing Scamtrace" className="relative bg-hero text-hero-ink min-[900px]:motion-safe:h-[365svh]">
+  return <section ref={ref} aria-label={t('Introducing Scamtrace')} className="relative bg-hero text-hero-ink min-[900px]:motion-safe:h-[365svh]">
     <div className="relative isolate flex min-h-svh flex-col overflow-hidden [background:var(--hero-background)] pt-[112px] min-[900px]:motion-safe:sticky min-[900px]:motion-safe:top-0">
       <div className={`${wrap} grid grow content-center items-center pb-4 min-[900px]:grid-cols-[1fr_1.05fr] min-[900px]:pb-6`}>
         <div className="relative z-10 min-w-0 pt-7 min-[900px]:pt-0" style={{ transform: `translate3d(${textX}%, ${textY}px, 0)` }}>
-          <h1 className="sr-only">Every digital incident leaves evidence.</h1>
+          <h1 className="sr-only">{t('Every digital incident leaves evidence.')}</h1>
           <div className="grid">
             {scenes.map((scene, i) => {
               const weight = sceneWeight(phase, i)
               const opacity = weight ** 1.65
               const active = i === index
               return <div key={scene.label} aria-hidden={!active} className={`col-start-1 row-start-1 self-end ${i ? 'hidden min-[900px]:motion-safe:block' : ''} ${active ? '' : 'pointer-events-none select-none'}`} style={{ opacity, transform:`translate3d(${(1 - weight) * (i < phase ? -12 : 14)}px, ${(1 - weight) * (i < phase ? -27 : 28)}px, 0) scale(${.975 + weight * .025})`, transformOrigin:'left center' }}>
-                <div className={`${eyebrow} mb-5 inline-flex max-w-full items-center gap-2.5 rounded-full border border-hero-detail/25 bg-hero-detail/[.07] px-3.5 py-2 text-hero-detail sm:mb-7`}><span className="size-1.5 shrink-0 rounded-full bg-current" />{scene.tag}</div>
-                <p aria-hidden={i === 0 || undefined} className="text-[clamp(2.85rem,8vw,4.65rem)] leading-[1.01] font-extrabold tracking-[-.064em] min-[900px]:text-[clamp(3.3rem,5.65vw,5.95rem)]">{scene.title.map((line, lineIndex) => <span key={line} className={`block ${lineIndex === scene.title.length - 1 ? 'text-hero-detail' : ''}`}>{line}</span>)}</p>
-                <p className="mt-5 max-w-[410px] text-base leading-relaxed text-hero-muted sm:text-lg">{scene.desc}</p>
+                <div className={`${eyebrow} mb-5 inline-flex max-w-full items-center gap-2.5 rounded-full border border-hero-detail/25 bg-hero-detail/[.07] px-3.5 py-2 text-hero-detail sm:mb-7`}><span className="size-1.5 shrink-0 rounded-full bg-current" />{t(scene.tag)}</div>
+                <p aria-hidden={i === 0 || undefined} className={`font-extrabold ${language === 'ne' ? 'text-[clamp(2.25rem,6vw,3.5rem)] leading-[1.2] min-[900px]:text-[clamp(2.5rem,3.8vw,4.25rem)]' : 'text-[clamp(2.85rem,8vw,4.65rem)] leading-[1.01] tracking-[-.064em] min-[900px]:text-[clamp(3.3rem,5.65vw,5.95rem)]'}`}>{scene.title.map((line, lineIndex) => <span key={line} className={`block ${lineIndex === scene.title.length - 1 ? 'text-hero-detail' : ''}`}>{t(line)}</span>)}</p>
+                <p className="mt-5 max-w-[410px] text-base leading-relaxed text-hero-muted sm:text-lg">{t(scene.desc)}</p>
               </div>
             })}
           </div>
           <div className="mt-7 flex flex-wrap gap-3 sm:mt-8">
-            <Link className={solid} to="/auth/register">{index === 5 ? 'Start Documenting Your Incident' : 'Create Your Case'}</Link>
-            <Link className={outline} to="/#how">Explore How It Works</Link>
+            <Link className={`${solid} whitespace-nowrap`} to="/auth/register">{t(index === 5 ? 'Start Documenting Your Incident' : 'Create Your Case')}</Link>
+            <Link className={`${outline} whitespace-nowrap`} to="/#how">{t('Explore How It Works')}</Link>
           </div>
         </div>
         <Orbit phase={phase} />
       </div>
       <div className={`${wrap} relative z-10 pb-5`}>
         <div className="flex items-center justify-between gap-4 border-t border-hero-detail/25 pt-3">
-          <Link to="/#problem" className={`${eyebrow} inline-flex min-h-11 items-center text-hero-muted underline-offset-4 hover:underline`}>Scroll to explore</Link>
-          <div className="hidden items-center gap-3 min-[900px]:motion-safe:flex"><span className="font-mono text-xs text-hero-muted">{scenes[index].label}</span><span aria-hidden="true" className="flex items-center gap-1.5">{scenes.map((scene, i) => <span key={scene.label} className="h-1 w-3 rounded-full bg-hero-detail" style={{ opacity:.24 + .76 * sceneWeight(phase, i), transform:`scaleX(${.68 + .32 * sceneWeight(phase, i)})` }} />)}</span></div>
+          <Link to="/#problem" className={`${eyebrow} inline-flex min-h-11 items-center text-hero-muted underline-offset-4 hover:underline`}>{t('Scroll to explore')}</Link>
+          <div className="hidden items-center gap-3 min-[900px]:motion-safe:flex"><span className="font-mono text-xs text-hero-muted">{t(scenes[index].label)}</span><span aria-hidden="true" className="flex items-center gap-1.5">{scenes.map((scene, i) => <span key={scene.label} className="h-1 w-3 rounded-full bg-hero-detail" style={{ opacity:.24 + .76 * sceneWeight(phase, i), transform:`scaleX(${.68 + .32 * sceneWeight(phase, i)})` }} />)}</span></div>
         </div>
       </div>
     </div>
@@ -251,32 +258,35 @@ const steps = [
 ]
 export function Home() {
   const { mode } = useTheme()
+  const { t } = useLanguage()
   return <main>
     <Hero />
     <section id="problem" className={`${wrap} scroll-mt-28 bg-paper py-16 sm:py-22`}>
       <SectionLabel label="The problem" />
-      <h2 className="mt-4 max-w-[780px] text-[clamp(2.15rem,4.5vw,4.25rem)] leading-[1.05] font-extrabold tracking-[-.055em]">When a digital scam happens, <span className="text-detail">evidence gets scattered.</span></h2>
+      <h2 className="mt-4 max-w-[780px] text-[clamp(2.15rem,4.5vw,4.25rem)] leading-[1.05] font-extrabold tracking-[-.055em]">{t('When a digital scam happens,')}{' '}<span className="text-detail">{t('evidence gets scattered.')}</span></h2>
       <div className="mt-10 grid gap-4 md:grid-cols-3">{problems.map(({ Icon, title, text }) => <article key={title} className="rounded-2xl border border-line bg-panel p-6">
-        <Icon className="text-detail" strokeWidth={1.5} /><h3 className="mt-8 text-xl font-extrabold">{title}</h3><p className="mt-2 text-sm leading-relaxed text-muted">{text}</p>
+        <Icon className="text-detail" strokeWidth={1.5} /><h3 className="mt-8 text-xl font-extrabold">{t(title)}</h3><p className="mt-2 text-sm leading-relaxed text-muted">{t(text)}</p>
       </article>)}</div>
     </section>
     <section id="how" className="scroll-mt-28 border-y border-line bg-soft"><div className={`${wrap} grid gap-10 py-16 sm:py-22 lg:grid-cols-[.8fr_1.2fr]`}>
-      <div><SectionLabel label="How it works" /><h2 className="mt-4 max-w-lg text-4xl leading-[1.06] font-extrabold tracking-[-.055em] sm:text-6xl">A clear path from incident to report.</h2><p className="mt-5 max-w-sm leading-relaxed text-muted">Start with what you have. Add details as you remember them. You don't need to be a cybersecurity expert.</p><Link to="/auth/register" className={`${solid} mt-6`}>Get Started <ArrowUpRight size={16} /></Link></div>
-      <ol className="rounded-2xl border border-line bg-panel px-5 sm:px-7">{steps.map(([title, text]) => <li key={title} className="flex items-start gap-4 border-b border-line py-5 last:border-0"><span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-lg bg-selected text-selected-ink"><span className="size-1.5 rounded-full bg-current" /></span><div><h3 className="font-extrabold">{title}</h3><p className="mt-1 text-sm text-muted">{text}</p></div></li>)}</ol>
+      <div><SectionLabel label="How it works" /><h2 className="mt-4 max-w-lg text-4xl leading-[1.06] font-extrabold tracking-[-.055em] sm:text-6xl">{t('A clear path from incident to report.')}</h2><p className="mt-5 max-w-sm leading-relaxed text-muted">{t("Start with what you have. Add details as you remember them. You don't need to be a cybersecurity expert.")}</p><Link to="/auth/register" className={`${solid} mt-6`}>{t('Get Started')} <ArrowUpRight size={16} /></Link></div>
+      <ol className="rounded-2xl border border-line bg-panel px-5 sm:px-7">{steps.map(([title, text]) => <li key={title} className="flex items-start gap-4 border-b border-line py-5 last:border-0"><span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-lg bg-selected text-selected-ink"><span className="size-1.5 rounded-full bg-current" /></span><div><h3 className="font-extrabold">{t(title)}</h3><p className="mt-1 text-sm text-muted">{t(text)}</p></div></li>)}</ol>
     </div></section>
-    <section id="features" className={`${wrap} scroll-mt-28 py-16 sm:py-22`}><SectionLabel label="Features" /><h2 className="mt-4 text-4xl font-extrabold tracking-[-.055em] sm:text-6xl">Everything stays together.</h2>
-      <div className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{features.map(({ Icon, title, text }) => <article key={title} className="rounded-2xl border border-line bg-panel p-6"><Icon className="text-detail" strokeWidth={1.5} /><h3 className="mt-5 text-xl font-extrabold">{title}</h3><p className="mt-2 text-sm leading-relaxed text-muted">{text}</p></article>)}</div>
+    <section id="features" className={`${wrap} scroll-mt-28 py-16 sm:py-22`}><SectionLabel label="Features" /><h2 className="mt-4 text-4xl font-extrabold tracking-[-.055em] sm:text-6xl">{t('Everything stays together.')}</h2>
+      <div className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{features.map(({ Icon, title, text }) => <article key={title} className="rounded-2xl border border-line bg-panel p-6"><Icon className="text-detail" strokeWidth={1.5} /><h3 className="mt-5 text-xl font-extrabold">{t(title)}</h3><p className="mt-2 text-sm leading-relaxed text-muted">{t(text)}</p></article>)}</div>
     </section>
-    <section className={mode === 'light' ? 'bg-chrome text-chrome-ink' : 'bg-[#252d23] text-[#f2f2e9]'}><div className={`${wrap} grid gap-8 py-14 sm:grid-cols-[.85fr_1.15fr] sm:py-18`}><div><ShieldCheck className={`mb-4 ${mode === 'light' ? 'text-detail' : 'text-moss'}`} size={32} strokeWidth={1.5} /><h2 className="text-4xl font-extrabold tracking-[-.05em]">Preserve, don’t alter.</h2></div><div className={`space-y-4 leading-relaxed ${mode === 'light' ? 'text-chrome-muted' : 'text-[#d7ddcf]'}`}><p>SCAMTRACE keeps original files unchanged within the workspace and records an SHA-256 digest for each. The activity log tracks important actions but is not tamper-proof.</p><p>{limitation} This frontend demo keeps data in the current tab and does not enforce account-based access. Use sample information only.</p><Link to="/privacy" className={`inline-flex min-h-11 items-center gap-2 font-bold ${mode === 'light' ? 'text-detail' : 'text-moss'}`}>Read the privacy information <ArrowRight size={16} /></Link></div></div></section>
-    <section className={`${wrap} py-16 text-center sm:py-22`}><h2 className="mx-auto max-w-3xl text-4xl leading-[1.07] font-extrabold tracking-[-.055em] sm:text-6xl">Don't let important evidence get lost.</h2><Link to="/auth/register" className={`${solid} mt-7`}>Create Your First Case <ArrowUpRight size={16} /></Link></section>
-    <footer className={mode === 'light' ? 'bg-chrome text-chrome-ink' : 'bg-[#171d17] text-[#d9ded1]'}><div className={`${wrap} flex flex-wrap items-center justify-between gap-5 py-7`}><Brand light={mode === 'dark'} /><nav aria-label="Footer" className="flex flex-wrap gap-x-5 text-sm">{[['How It Works','/#how'],['Features','/#features'],['Privacy','/privacy'],['Terms','/terms'],['Nepal reporting resources','/safety']].map(([name, route]) => <Link key={name} to={route} className={`inline-flex min-h-11 items-center ${mode === 'light' ? 'hover:underline' : 'hover:text-white'}`}>{name}</Link>)}</nav></div></footer>
+    <section className={mode === 'light' ? 'bg-chrome text-chrome-ink' : 'bg-[#252d23] text-[#f2f2e9]'}><div className={`${wrap} grid gap-8 py-14 sm:grid-cols-[.85fr_1.15fr] sm:py-18`}><div><ShieldCheck className={`mb-4 ${mode === 'light' ? 'text-detail' : 'text-moss'}`} size={32} strokeWidth={1.5} /><h2 className="text-4xl font-extrabold tracking-[-.05em]">{t('Preserve, don’t alter.')}</h2></div><div className={`space-y-4 leading-relaxed ${mode === 'light' ? 'text-chrome-muted' : 'text-[#d7ddcf]'}`}><p>{t('SCAMTRACE keeps original files unchanged within the workspace and records an SHA-256 digest for each. The activity log tracks important actions but is not tamper-proof.')}</p><p>{t(limitation)} {t('This frontend demo keeps data in the current tab and does not enforce account-based access. Use sample information only.')}</p><Link to="/privacy" className={`inline-flex min-h-11 items-center gap-2 font-bold ${mode === 'light' ? 'text-detail' : 'text-moss'}`}>{t('Read the privacy information')} <ArrowRight size={16} /></Link></div></div></section>
+    <section className={`${wrap} py-16 text-center sm:py-22`}><h2 className="mx-auto max-w-3xl text-4xl leading-[1.07] font-extrabold tracking-[-.055em] sm:text-6xl">{t("Don't let important evidence get lost.")}</h2><Link to="/auth/register" className={`${solid} mt-7`}>{t('Create Your First Case')} <ArrowUpRight size={16} /></Link></section>
+    <footer className={mode === 'light' ? 'bg-chrome text-chrome-ink' : 'bg-[#171d17] text-[#d9ded1]'}><div className={`${wrap} flex flex-wrap items-center justify-between gap-5 py-7`}><Brand light={mode === 'dark'} /><nav aria-label={t('Footer')} className="flex flex-wrap gap-x-5 text-sm">{[['How It Works','/#how'],['Features','/#features'],['Privacy','/privacy'],['Terms','/terms'],['Nepal reporting resources','/safety']].map(([name, route]) => <Link key={name} to={route} className={`inline-flex min-h-11 items-center ${mode === 'light' ? 'hover:underline' : 'hover:text-white'}`}>{t(name)}</Link>)}</nav></div></footer>
   </main>
 }
 function SectionLabel({ label }: { label: string }) {
-  return <div className={`${eyebrow} flex items-center gap-2.5 text-detail`}><span aria-hidden="true" className="h-px w-6 bg-current" />{label}</div>
+  const { t } = useLanguage()
+  return <div className={`${eyebrow} flex items-center gap-2.5 text-detail`}><span aria-hidden="true" className="h-px w-6 bg-current" />{t(label)}</div>
 }
 
 export function Auth() {
+  const { t } = useLanguage()
   const { mode } = useParams()
   const { mode: themeMode } = useTheme()
   const navigate = useNavigate()
@@ -296,21 +306,21 @@ export function Auth() {
   }
   return <main className={`min-h-screen pt-28 ${themeMode === 'light' ? 'bg-hero text-hero-ink [background:var(--hero-background)]' : 'bg-[#20291f] text-[#f2f3e9]'}`}>
     <div className={`${wrap} grid items-center gap-10 pb-14 pt-10 lg:min-h-[calc(100vh-112px)] lg:grid-cols-2 lg:gap-20`}>
-      <div><Link to="/" className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-hero-detail"><ArrowLeft size={16} /> Back to home</Link><h1 className="mt-4 max-w-xl text-4xl leading-[1.05] font-extrabold tracking-[-.055em] sm:text-6xl">A place for every piece of evidence.</h1><p className={`mt-5 max-w-md leading-relaxed ${themeMode === 'light' ? 'text-hero-muted' : 'text-[#d4dccd]'}`}>Document what happened, preserve supporting files, and prepare the information you need to report a digital incident.</p></div>
+      <div><Link to="/" className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-hero-detail"><ArrowLeft size={16} /> {t('Back to home')}</Link><h1 className="mt-4 max-w-xl text-4xl leading-[1.05] font-extrabold tracking-[-.055em] sm:text-6xl">{t('A place for every piece of evidence.')}</h1><p className={`mt-5 max-w-md leading-relaxed ${themeMode === 'light' ? 'text-hero-muted' : 'text-[#d4dccd]'}`}>{t('Document what happened, preserve supporting files, and prepare the information you need to report a digital incident.')}</p></div>
       <div className={`w-full max-w-lg rounded-3xl border border-line bg-panel p-6 text-ink sm:p-9 ${themeMode === 'light' ? 'shadow-[0_12px_32px_#293d2015]' : 'shadow-2xl'}`}>
-        <h2 className="text-3xl font-extrabold tracking-[-.045em]">{title}</h2><p className="mt-2 text-sm leading-relaxed text-muted">Demo only. No account is created and passwords aren’t stored or sent. Use sample details, not real credentials.</p>
+        <h2 className="text-3xl font-extrabold tracking-[-.045em]">{t(title)}</h2><p className="mt-2 text-sm leading-relaxed text-muted">{t('Demo only. No account is created and passwords aren’t stored or sent. Use sample details, not real credentials.')}</p>
         <form onSubmit={submit} key={mode} className="mt-6 grid gap-4">
-          {register && <label className="grid gap-1.5 text-sm font-bold">Full Name<input required name="name" autoComplete="name" className={publicInput} /></label>}
-          {!reset && <label className="grid gap-1.5 text-sm font-bold">Email Address<input required name="email" type="email" autoComplete="email" className={publicInput} /></label>}
-          {!forgot && <label className="grid gap-1.5 text-sm font-bold">{reset ? 'New Password' : 'Password'}<span className="relative"><input required name="password" minLength={8} type={visible ? 'text' : 'password'} autoComplete={register || reset ? 'new-password' : 'current-password'} className={`${publicInput} pr-12`} /><button className="absolute inset-y-0 right-0 grid w-11 place-items-center" type="button" aria-label={visible ? 'Hide password' : 'Show password'} aria-pressed={visible} onClick={() => setVisible(!visible)}>{visible ? <EyeOff size={18} /> : <Eye size={18} />}</button></span>{(register || reset) && <span className="font-medium text-muted">At least eight characters.</span>}</label>}
-          {(register || reset) && <label className="grid gap-1.5 text-sm font-bold">Confirm Password<input required minLength={8} name="confirm" type={visible ? 'text' : 'password'} autoComplete="new-password" className={publicInput} /></label>}
-          {error && <p className="text-sm font-bold text-danger" role="alert">{error}</p>}
-          <button disabled={busy} className={solid}>{busy ? 'Opening workspace…' : register ? 'Continue to Demo' : forgot ? 'Request Reset Link' : reset ? 'Reset Password' : 'Sign In to Demo'} <ArrowRight size={16} /></button>
+          {register && <label className="grid gap-1.5 text-sm font-bold">{t('Full Name')}<input required name="name" autoComplete="name" className={publicInput} /></label>}
+          {!reset && <label className="grid gap-1.5 text-sm font-bold">{t('Email Address')}<input required name="email" type="email" autoComplete="email" className={publicInput} /></label>}
+          {!forgot && <label className="grid gap-1.5 text-sm font-bold">{t(reset ? 'New Password' : 'Password')}<span className="relative"><input required name="password" minLength={8} type={visible ? 'text' : 'password'} autoComplete={register || reset ? 'new-password' : 'current-password'} className={`${publicInput} pr-12`} /><button className="absolute inset-y-0 right-0 grid w-11 place-items-center" type="button" aria-label={t(visible ? 'Hide password' : 'Show password')} aria-pressed={visible} onClick={() => setVisible(!visible)}>{visible ? <EyeOff size={18} /> : <Eye size={18} />}</button></span>{(register || reset) && <span className="font-medium text-muted">{t('At least eight characters.')}</span>}</label>}
+          {(register || reset) && <label className="grid gap-1.5 text-sm font-bold">{t('Confirm Password')}<input required minLength={8} name="confirm" type={visible ? 'text' : 'password'} autoComplete="new-password" className={publicInput} /></label>}
+          {error && <p className="text-sm font-bold text-danger" role="alert">{t(error)}</p>}
+          <button disabled={busy} className={solid}>{t(busy ? 'Opening workspace…' : register ? 'Continue to Demo' : forgot ? 'Request Reset Link' : reset ? 'Reset Password' : 'Sign In to Demo')} <ArrowRight size={16} /></button>
         </form>
         <div className="mt-3 flex flex-wrap gap-x-4 text-sm font-bold text-detail">
-          {mode === 'login' && <Link className="inline-flex min-h-11 items-center underline" to="/auth/forgot">Forgot password?</Link>}
-          <Link className="inline-flex min-h-11 items-center underline" to={register || forgot || reset ? '/auth/login' : '/auth/register'}>{register || forgot || reset ? 'Back to sign in' : 'Create an account'}</Link>
-          <Link className="inline-flex min-h-11 items-center underline" to="/app">Skip to demo</Link>
+          {mode === 'login' && <Link className="inline-flex min-h-11 items-center underline" to="/auth/forgot">{t('Forgot password?')}</Link>}
+          <Link className="inline-flex min-h-11 items-center underline" to={register || forgot || reset ? '/auth/login' : '/auth/register'}>{t(register || forgot || reset ? 'Back to sign in' : 'Create an account')}</Link>
+          <Link className="inline-flex min-h-11 items-center underline" to="/app">{t('Skip to demo')}</Link>
         </div>
       </div>
     </div>
@@ -325,15 +335,16 @@ const helpTopics = [
   ['Use the SCAMTRACE workspace', 'Create a case, add evidence and timeline events, then export a report and manifest. The demo is cleared when the page reloads.'],
 ]
 export function Help({ topic }: { topic?: 'privacy' | 'terms' }) {
+  const { t, language } = useLanguage()
   const { pathname } = useLocation()
   const { mode } = useTheme()
   const inside = pathname.startsWith('/app')
-  return <main className={inside ? '' : `min-h-screen border-t-[108px] bg-paper ${mode === 'light' ? 'border-paper' : 'border-[#20291f]'}`}>
+  return <main lang={language} className={inside ? '' : `min-h-screen border-t-[108px] bg-paper ${mode === 'light' ? 'border-paper' : 'border-[#20291f]'}`}>
     <div className={inside ? '' : `${wrap} py-12 sm:py-16`}>
-      <p className={`${eyebrow} text-detail`}>Scamtrace resources</p><h1 className="mt-3 text-4xl font-extrabold tracking-[-.055em] sm:text-5xl">{topic === 'privacy' ? 'Privacy information' : topic === 'terms' ? 'Terms of demo use' : 'Help & Digital Safety'}</h1>
-      {topic ? <div className="mt-6 max-w-3xl space-y-4 rounded-2xl border border-line bg-panel p-5 leading-relaxed text-muted">{topic === 'privacy' ? <><p>Case text and original files remain in memory in the current tab. Nothing is uploaded to SCAMTRACE and the demo does not share files with threat intelligence services. No accounts or passwords are stored.</p><p>Downloads remain on your device. The demo does not provide access controls, encrypted storage, or secure long-term retention. Use sample data only.</p></> : <><p>This is a frontend demonstration, not certified forensic software, legal advice, or an official incident reporting service. Do not enter real credentials or upload sensitive evidence.</p><p>{limitation} Local audit records are not tamper-proof.</p></>}<Link className="inline-flex min-h-11 items-center gap-2 font-bold underline" to="/safety">View reporting resources <ArrowRight size={16} /></Link></div> :
-        <><div className={`mt-7 flex flex-wrap items-center justify-between gap-4 rounded-2xl p-5 sm:p-7 ${mode === 'light' ? 'bg-chrome text-chrome-ink' : 'bg-[#263024] text-[#f2f3ea]'}`}><div><h2 className="text-xl font-extrabold">Nepal Police Cyber Bureau</h2><p className={`mt-2 max-w-xl text-sm leading-relaxed ${mode === 'light' ? 'text-chrome-muted' : 'text-[#d9e2d2]'}`}>SCAMTRACE helps organise information. It does not submit a complaint or replace official reporting procedures.</p></div><a href={police} target="_blank" rel="noreferrer" className={solid}>Visit the official website <ArrowUpRight size={16} /></a></div>
-          <div className="mt-7 grid gap-3">{helpTopics.map(([name, text]) => <details className="group rounded-xl border border-line bg-panel px-4" key={name}><summary className="flex min-h-[54px] cursor-pointer list-none items-center gap-3 font-extrabold"><CircleHelp size={18} className="text-detail" />{name}<ChevronDown size={17} className="ml-auto transition group-open:rotate-180" /></summary><p className="pb-4 text-sm leading-relaxed text-muted">{text}</p></details>)}</div></>}
+      <p className={`${eyebrow} text-detail`}>{t('Scamtrace resources')}</p><h1 className="mt-3 text-4xl font-extrabold tracking-[-.055em] sm:text-5xl">{t(topic === 'privacy' ? 'Privacy information' : topic === 'terms' ? 'Terms of demo use' : 'Help & Digital Safety')}</h1>
+      {topic ? <div className="mt-6 max-w-3xl space-y-4 rounded-2xl border border-line bg-panel p-5 leading-relaxed text-muted">{topic === 'privacy' ? <><p>{t('Case text and original files remain in memory in the current tab. Nothing is uploaded to SCAMTRACE and the demo does not share files with threat intelligence services. No accounts or passwords are stored.')}</p><p>{t('Downloads remain on your device. The demo does not provide access controls, encrypted storage, or secure long-term retention. Use sample data only.')}</p></> : <><p>{t('This is a frontend demonstration, not certified forensic software, legal advice, or an official incident reporting service. Do not enter real credentials or upload sensitive evidence.')}</p><p>{t(limitation)} {t('Local audit records are not tamper-proof.')}</p></>}<Link className="inline-flex min-h-11 items-center gap-2 font-bold underline" to="/safety">{t('View reporting resources')} <ArrowRight size={16} /></Link></div> :
+        <><div className={`mt-7 flex flex-wrap items-center justify-between gap-4 rounded-2xl p-5 sm:p-7 ${mode === 'light' ? 'bg-chrome text-chrome-ink' : 'bg-[#263024] text-[#f2f3ea]'}`}><div><h2 className="text-xl font-extrabold">{t('Nepal Police Cyber Bureau')}</h2><p className={`mt-2 max-w-xl text-sm leading-relaxed ${mode === 'light' ? 'text-chrome-muted' : 'text-[#d9e2d2]'}`}>{t('SCAMTRACE helps organise information. It does not submit a complaint or replace official reporting procedures.')}</p></div><a href={police} target="_blank" rel="noreferrer" className={solid}>{t('Visit the official website')} <ArrowUpRight size={16} /></a></div>
+          <div className="mt-7 grid gap-3">{helpTopics.map(([name, text]) => <details className="group rounded-xl border border-line bg-panel px-4" key={name}><summary className="flex min-h-[54px] cursor-pointer list-none items-center gap-3 font-extrabold"><CircleHelp size={18} className="text-detail" />{t(name)}<ChevronDown size={17} className="ml-auto transition group-open:rotate-180" /></summary><p className="pb-4 text-sm leading-relaxed text-muted">{t(text)}</p></details>)}</div></>}
     </div>
   </main>
 }

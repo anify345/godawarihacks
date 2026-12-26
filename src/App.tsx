@@ -3,6 +3,7 @@ import { Auth, Help, Home, PublicLayout } from './Public'
 import { Audit, Cases, CreateCase, Dashboard, EvidenceVault, Reports, Settings, Shell, Threat, Workspace } from './Workspace'
 import { StoreProvider } from './case-data'
 import { ThemeProvider } from './theme'
+import { LanguageProvider } from './language'
 
 const router = createBrowserRouter([
   { Component: PublicLayout, children: [
@@ -28,5 +29,5 @@ const router = createBrowserRouter([
 ])
 
 export default function App() {
-  return <ThemeProvider><StoreProvider><RouterProvider router={router} /></StoreProvider></ThemeProvider>
+  return <LanguageProvider><ThemeProvider><StoreProvider><RouterProvider router={router} /></StoreProvider></ThemeProvider></LanguageProvider>
 }

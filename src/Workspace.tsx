@@ -3,6 +3,7 @@ import { ArrowDownToLine, ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronLef
 import { Link, NavLink, Outlet, useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
 import { Brand } from './Public'
 import { ThemeToggle, useTheme, type Appearance } from './theme'
+import { LanguageToggle, useLanguage } from './language'
 import { analyse, categories, download, fileKinds, hash, limitation, manifest, newId, now, orderEvents, pdf, reportSections, size, stamp, statuses, useStore, type AuditEntry, type Case, type Details, type Evidence, type Finding } from './case-data'
 
 const mainButton = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-action px-4 py-2 text-sm font-extrabold text-action-ink transition hover:bg-action-hover active:scale-[.98] disabled:opacity-50'
@@ -29,7 +30,8 @@ function Badge({ children }: { children: string }) {
 function Empty({ title, text, children }: { title: string; text: string; children?: ReactNode }) {
   return <div className={`${card} grid justify-items-center gap-3 py-9 text-center`}><span className="grid size-12 place-items-center rounded-xl bg-soft text-detail"><FolderOpen size={22} strokeWidth={1.55} /></span><h2 className="text-lg font-extrabold">{title}</h2><p className={quiet}>{text}</p>{children}</div>
 }
-function Modal({ name, close, children }: { name: string; close: () => void; children: ReactNode }) {
+function Modal({ name, close, children, localized = false }: { name: string; close: () => void; children: ReactNode; localized?: boolean }) {
+  const { t, language } = useLanguage()
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => {
     const dialog = ref.current
@@ -37,28 +39,29 @@ function Modal({ name, close, children }: { name: string; close: () => void; chi
     dialog?.showModal()
     return () => { dialog?.close(); last?.focus() }
   }, [])
-  return <dialog ref={ref} aria-label={name} onCancel={e => { e.preventDefault(); close() }} className="m-auto max-h-[85vh] w-[calc(100%-2rem)] max-w-[650px] overflow-auto rounded-2xl border border-line bg-panel p-5 text-ink shadow-2xl backdrop:bg-[#161c17]/65 backdrop:backdrop-blur-sm sm:p-7">
-    <div className="mb-4 flex items-center justify-between gap-3"><h2 className="min-w-0 text-xl font-extrabold wrap-anywhere">{name}</h2><button className="grid size-11 shrink-0 place-items-center rounded-lg hover:bg-soft" type="button" onClick={close} aria-label="Close dialog"><X size={21} /></button></div>{children}
+  return <dialog ref={ref} lang={localized ? language : 'en'} aria-label={name} onCancel={e => { e.preventDefault(); close() }} className="m-auto max-h-[85vh] w-[calc(100%-2rem)] max-w-[650px] overflow-auto rounded-2xl border border-line bg-panel p-5 text-ink shadow-2xl backdrop:bg-[#161c17]/65 backdrop:backdrop-blur-sm sm:p-7">
+    <div className="mb-4 flex items-center justify-between gap-3"><h2 className="min-w-0 text-xl font-extrabold wrap-anywhere">{name}</h2><button className="grid size-11 shrink-0 place-items-center rounded-lg hover:bg-soft" type="button" onClick={close} aria-label={localized ? t('Close dialog') : 'Close dialog'}><X size={21} /></button></div>{children}
   </dialog>
 }
 function NewCaseLink({ first = false }: { first?: boolean }) { return <Link className={mainButton} to={newCase}><Plus size={17} />{first ? 'Create Your First Case' : 'Create New Case'}</Link> }
 export function Shell() {
   const { pathname } = useLocation(), navigate = useNavigate()
+  const { language, t } = useLanguage()
   const { profile, compact, reset } = useStore()
   const { mode } = useTheme()
   const [open, setOpen] = useState(false), [logout, setLogout] = useState(false)
   useEffect(() => { setOpen(false); window.scrollTo(0, 0) }, [pathname])
-  const navigation = <nav aria-label="Workspace navigation" className="mt-8 grid gap-1">{nav.map(([Icon, label, href]) => <NavLink key={href} to={href} end={href === '/app'} onClick={() => setOpen(false)} className={({isActive}) => `flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-bold ${isActive ? 'bg-chrome-active text-chrome-active-ink' : 'text-chrome-ink hover:bg-current/10'}`}><Icon size={18} strokeWidth={1.7} />{label}</NavLink>)}</nav>
+  const navigation = <nav aria-label={t('Workspace navigation')} className="mt-8 grid gap-1">{nav.map(([Icon, label, href]) => <NavLink key={href} to={href} end={href === '/app'} onClick={() => setOpen(false)} className={({isActive}) => `flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-bold ${isActive ? 'bg-chrome-active text-chrome-active-ink' : 'text-chrome-ink hover:bg-current/10'}`}><Icon size={18} strokeWidth={1.7} />{t(label)}</NavLink>)}</nav>
   return <div className="min-h-screen bg-paper lg:grid lg:grid-cols-[248px_minmax(0,1fr)]">
     <aside className="sticky top-0 hidden h-screen flex-col overflow-y-auto border-r border-line/60 bg-chrome px-4 py-6 text-chrome-ink lg:flex">
-      <Brand light={mode === 'dark'} />{navigation}<div className="mt-auto pt-6"><ThemeToggle label className="mb-3 w-full justify-start px-3" /><div className="flex min-w-0 items-center gap-3 border-t border-current/15 pt-5"><span className="grid size-9 shrink-0 place-items-center rounded-full bg-[#cbd9b1] text-sm font-extrabold text-[#21341d]">{(profile.name || 'Demo')[0].toUpperCase()}</span><div className="min-w-0"><p className="truncate text-sm font-bold">{profile.name || 'Demo user'}</p><p className="truncate text-sm text-chrome-muted">{profile.email || 'Local workspace'}</p></div></div><button type="button" onClick={() => setLogout(true)} className="mt-3 flex min-h-11 w-full items-center gap-3 rounded-lg px-2 text-sm font-bold hover:bg-current/10"><LogOut size={18} />Logout</button></div>
+      <Brand light={mode === 'dark'} />{navigation}<div className="mt-auto pt-6"><LanguageToggle className="mb-2 w-full justify-start px-3" /><ThemeToggle label className="mb-3 w-full justify-start px-3" /><div className="flex min-w-0 items-center gap-3 border-t border-current/15 pt-5"><span className="grid size-9 shrink-0 place-items-center rounded-full bg-[#cbd9b1] text-sm font-extrabold text-[#21341d]">{(profile.name || 'Demo')[0].toUpperCase()}</span><div className="min-w-0"><p className="truncate text-sm font-bold">{profile.name || t('Demo user')}</p><p className="truncate text-sm text-chrome-muted">{profile.email || t('Local workspace')}</p></div></div><button type="button" onClick={() => setLogout(true)} className="mt-3 flex min-h-11 w-full items-center gap-3 rounded-lg px-2 text-sm font-bold hover:bg-current/10"><LogOut size={18} />{t('Logout')}</button></div>
     </aside>
-    <header className="sticky top-0 z-20 flex items-center justify-between border-b border-line/60 bg-chrome/95 px-4 py-2 text-chrome-ink backdrop-blur-md lg:hidden"><Brand light={mode === 'dark'} /><div className="flex items-center gap-2"><ThemeToggle /><button type="button" className="grid size-11 place-items-center rounded-lg hover:bg-current/10" aria-label="Open workspace menu" aria-expanded={open} onClick={() => setOpen(true)}><Menu /></button></div></header>
-    {open && <Modal name="Workspace menu" close={() => setOpen(false)}><div className="-mt-3 rounded-xl bg-chrome p-3 [&>nav]:mt-0">{navigation}</div><button className={`${altButton} mt-4`} onClick={() => {setOpen(false); setLogout(true)}}><LogOut size={17} /> Logout</button></Modal>}
-    {logout && <Modal name="Log out of this demo?" close={() => setLogout(false)}><p className={quiet}>This ends the session and clears the cases and files you added. Download anything you want to keep before logging out.</p><div className="mt-5 flex flex-wrap gap-2"><button className={mainButton} onClick={() => { reset(); navigate('/') }}>Log Out and Clear Session</button><button className={altButton} onClick={() => setLogout(false)}>Cancel</button></div></Modal>}
+    <header className="sticky top-0 z-20 flex items-center justify-between border-b border-line/60 bg-chrome/95 px-4 py-2 text-chrome-ink backdrop-blur-md lg:hidden"><Brand light={mode === 'dark'} /><div className="flex items-center gap-2"><ThemeToggle /><button type="button" className="grid size-11 place-items-center rounded-lg hover:bg-current/10" aria-label={t('Open workspace menu')} aria-expanded={open} onClick={() => setOpen(true)}><Menu /></button></div></header>
+    {open && <Modal localized name={t('Workspace menu')} close={() => setOpen(false)}><LanguageToggle className="mb-5" /><div className="-mt-3 rounded-xl bg-chrome p-3 [&>nav]:mt-0">{navigation}</div><button className={`${altButton} mt-4`} onClick={() => {setOpen(false); setLogout(true)}}><LogOut size={17} /> {t('Logout')}</button></Modal>}
+    {logout && <Modal localized name={t('Log out of this demo?')} close={() => setLogout(false)}><p className={quiet}>{t('This ends the session and clears the cases and files you added. Download anything you want to keep before logging out.')}</p><div className="mt-5 flex flex-wrap gap-2"><button className={mainButton} onClick={() => { reset(); navigate('/') }}>{t('Log Out and Clear Session')}</button><button className={altButton} onClick={() => setLogout(false)}>{t('Cancel')}</button></div></Modal>}
     <div className={`mx-auto w-full ${compact ? 'max-w-[1010px]' : 'max-w-[1500px]'} min-w-0 px-4 pt-5 pb-12 sm:px-8 lg:px-10`}>
-      <div className="mb-7 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-line bg-soft px-3 py-2.5 text-sm text-detail"><ShieldCheck size={17} className="shrink-0" /><strong>Demo workspace</strong><span>Tab only · Use sample data · Refreshing clears this session.</span></div>
-      <Outlet />
+      <div className="mb-7 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-line bg-soft px-3 py-2.5 text-sm text-detail"><ShieldCheck size={17} className="shrink-0" /><strong>{t('Demo workspace')}</strong><span>{t('Tab only · Use sample data · Refreshing clears this session.')}</span>{language === 'ne' && pathname !== '/app/help' && <span className="basis-full">{t('Workspace tools are currently in English.')}</span>}</div>
+      <div lang="en"><Outlet /></div>
     </div>
   </div>
 }

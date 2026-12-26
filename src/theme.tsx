@@ -1,5 +1,6 @@
 import { Moon, Sun } from 'lucide-react'
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import { useLanguage } from './language'
 
 export type Appearance = 'system' | 'light' | 'dark'
 const key = 'scamtrace-appearance'
@@ -45,11 +46,12 @@ export function useTheme() { return useContext(Theme)! }
 
 export function ThemeToggle({ className = '', label = false }: { className?: string; label?: boolean }) {
   const { mode, setAppearance } = useTheme()
+  const { t } = useLanguage()
   const next = mode === 'dark' ? 'light' : 'dark'
   const Icon = mode === 'dark' ? Sun : Moon
-  const description = `Switch to ${next} mode`
+  const description = t(next === 'light' ? 'Switch to light mode' : 'Switch to dark mode')
   return <button type="button" aria-label={description} title={description} onClick={() => setAppearance(next)} className={`inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-lg border border-current/20 transition-colors hover:bg-current/10 ${className}`}>
     <Icon aria-hidden="true" size={18} strokeWidth={1.8} />
-    {label && <span className="text-sm font-bold">{next === 'light' ? 'Light mode' : 'Dark mode'}</span>}
+    {label && <span className="text-sm font-bold">{t(next === 'light' ? 'Light mode' : 'Dark mode')}</span>}
   </button>
 }
