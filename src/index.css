@@ -1,6 +1,18 @@
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&display=swap');
 @import 'tailwindcss';
 
+@theme {
+  --font-sans: 'Manrope', sans-serif;
+  --font-mono: 'IBM Plex Mono', monospace;
+  --color-ink: #171a1d;
+  --color-paper: #f1efe9;
+  --color-muted: #59615e;
+  --color-moss: #c9d3a4;
+}
+
 @layer base {
+  body { background: var(--color-paper); color: var(--color-ink); }
+  button:not(:disabled) { cursor: pointer; }
   html {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
