@@ -86,7 +86,8 @@ function BuildCanvas({ p }: { p: number }) {
     <g opacity={nav}>
       <rect x="70" y="78" width={700 * nav} height="48" rx="14" fill="url(#rebuild-glass)" stroke="#687b70" />
       <g opacity={ease(p, .559, .611)}>
-        <text x="90" y="108" fill="#eef2eb" fontSize="17" fontWeight="800" letterSpacing="1.4">SCAMTRACE</text>
+        <image href="/lekha-icon.webp" x="90" y="87" width="30" height="30" />
+        <text x="129" y="108" fill="#eef2eb" fontSize="17" fontWeight="800" letterSpacing="1.4">LEKHA</text>
         <text x="410" y="108" fill="#d1dfd3" fontSize="15">{t('How It Works')}</text>
         <text x="525" y="108" fill="#d1dfd3" fontSize="15">{t('Features')}</text>
         <rect x="649" y="87" width="109" height="30" rx="6" fill="#c9d8b8" />

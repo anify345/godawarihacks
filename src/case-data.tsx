@@ -75,7 +75,7 @@ export async function pdf(c: Case, audit: AuditEntry[]) {
   const doc = new jsPDF()
   let y = 22
   const page = () => { if (y > 274) { doc.addPage(); y = 22 } }
-  doc.setFont('helvetica', 'bold').setFontSize(22).text('SCAMTRACE / Incident Report', 16, y); y += 15
+  doc.setFont('helvetica', 'bold').setFontSize(22).text('Lekha / Incident Report', 16, y); y += 15
   for (const [title, body] of reportSections(c, audit)) {
     page(); doc.setFont('helvetica', 'bold').setFontSize(13).text(title, 16, y); y += 7
     doc.setFont('helvetica', 'normal').setFontSize(10)
