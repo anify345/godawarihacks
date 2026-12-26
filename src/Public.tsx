@@ -22,6 +22,25 @@ const lensMap = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www
 function NavbarGlass({ light }: { light: boolean }) {
   return <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]">
     <div className={`absolute inset-0 rounded-[inherit] supports-[backdrop-filter:blur(1px)]:backdrop-blur-[9px] supports-[backdrop-filter:blur(1px)]:backdrop-saturate-150 supports-[backdrop-filter:url(#scamtrace-nav-lens)]:[backdrop-filter:url(#scamtrace-nav-lens)_blur(9px)_saturate(1.45)] ${light ? 'bg-[#f2f6eb] supports-[backdrop-filter:blur(1px)]:bg-[#f3f8ed]/65' : 'bg-[#283528] supports-[backdrop-filter:blur(1px)]:bg-[#202c1f]/72'}`} />
+    <svg viewBox="0 0 600 100" preserveAspectRatio="none" className={`absolute -left-[8%] top-0 h-full w-[68%] opacity-55 transition-opacity duration-300 group-hover/nav-glass:opacity-100 group-focus-within/nav-glass:opacity-100 motion-safe:animate-[nav-liquid-flow_5s_cubic-bezier(.45,0,.55,1)_infinite_alternate] motion-safe:[animation-play-state:paused] motion-safe:group-hover/nav-glass:[animation-play-state:running] motion-safe:group-focus-within/nav-glass:[animation-play-state:running] ${light ? 'text-[#8aa478]' : 'text-[#d8ebbf]'}`}>
+      <defs>
+        <linearGradient id="scamtrace-flow-wash">
+          <stop stopColor="currentColor" stopOpacity="0" />
+          <stop offset=".3" stopColor="currentColor" stopOpacity=".06" />
+          <stop offset=".62" stopColor="currentColor" stopOpacity=".27" />
+          <stop offset=".84" stopColor="currentColor" stopOpacity=".12" />
+          <stop offset="1" stopColor="currentColor" stopOpacity="0" />
+        </linearGradient>
+        <linearGradient id="scamtrace-flow-edge">
+          <stop stopColor="#fff" stopOpacity="0" />
+          <stop offset=".36" stopColor="#fff" stopOpacity=".15" />
+          <stop offset=".64" stopColor="#fff" stopOpacity=".52" />
+          <stop offset="1" stopColor="#fff" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <path d="M0 59C82 42 130 78 221 59S325 18 411 29 516 58 600 31L600 51C516 78 474 57 411 45S308 61 221 77 82 57 0 73Z" fill="url(#scamtrace-flow-wash)" />
+      <path d="M0 59C82 42 130 78 221 59S325 18 411 29 516 58 600 31" fill="none" stroke="url(#scamtrace-flow-edge)" strokeWidth="1.4" vectorEffect="non-scaling-stroke" />
+    </svg>
     <div className={`absolute inset-0 rounded-[inherit] border ${light ? 'border-[#899a7c]/55 bg-[linear-gradient(165deg,#fff9_0%,#ffffff17_33%,transparent_63%,#ffffff63_100%)] shadow-[inset_0_1px_1px_#fff,inset_0_-2px_3px_#62795425]' : 'border-[#c9d8bd]/32 bg-[linear-gradient(165deg,#f4ffe535_0%,#e9f9df09_38%,transparent_69%,#c8dab325_100%)] shadow-[inset_0_1px_1px_#f3ffe358,inset_0_-2px_4px_#0c150d70]'}`} />
     <div className="absolute inset-x-[6%] top-0 h-px bg-[linear-gradient(90deg,transparent,#fff9_32%,#fff4_66%,transparent)]" />
     <div className={`absolute inset-0 hidden rounded-[inherit] opacity-0 transition-opacity duration-200 ease-out motion-safe:group-hover/nav-glass:opacity-100 lg:block ${light ? 'bg-[radial-gradient(ellipse_145px_52px_at_var(--nav-light-x,50%)_0%,#fff9,transparent)]' : 'bg-[radial-gradient(ellipse_145px_52px_at_var(--nav-light-x,50%)_0%,#f2ffe64a,transparent)]'}`} />

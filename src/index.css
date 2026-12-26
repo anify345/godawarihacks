@@ -43,6 +43,12 @@
   --color-art-mark: #e0e9d3;
 }
 
+@keyframes nav-liquid-flow {
+  0% { transform: translate3d(-12%, 2%, 0) scaleY(.9); }
+  48% { transform: translate3d(34%, -5%, 0) scaleY(1.16); }
+  100% { transform: translate3d(82%, 3%, 0) scaleY(.92); }
+}
+
 @layer base {
   html {
     color-scheme: light;
