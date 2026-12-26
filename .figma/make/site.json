@@ -1,1 +1,10 @@
-{}
+{
+  "description": "Helps people affected by digital scams document incidents, preserve evidence, analyse suspicious messages and URLs, and prepare organised reports for official reporting.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
