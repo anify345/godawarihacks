@@ -1,5 +1,5 @@
-import { useEffect, useState, type FormEvent } from 'react'
-import { ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronDown, CircleHelp, Clock3, Eye, EyeOff, FileText, Fingerprint, FolderOpen, Image, Link2, LockKeyhole, Menu, MessageSquare, ReceiptText, ScanSearch, ShieldCheck, X } from 'lucide-react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { ArrowDown, ArrowDownRight, ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronDown, CircleHelp, Clock3, Eye, EyeOff, FileText, Fingerprint, FolderOpen, Image, Link2, LockKeyhole, Menu, MessageSquare, ReceiptText, ScanSearch, ShieldCheck, X } from 'lucide-react'
 import { Link, Outlet, useLocation, useNavigate, useParams } from 'react-router'
 import { limitation, useStore } from './case-data'
 
@@ -15,7 +15,7 @@ export function Brand({ light = false }: { light?: boolean }) {
   </Link>
 }
 const publicLinks = [['Home', '/'], ['How It Works', '/#how'], ['Features', '/#features'], ['Digital Safety', '/safety']]
-const introNavLink = 'rounded-full px-3 transition-colors hover:bg-white/10 focus-visible:bg-white/10'
+const glassHover = 'rounded-full border border-transparent px-3 transition-[background,border-color,box-shadow,color] duration-200 hover:border-white/20 hover:bg-white/[.12] hover:shadow-[inset_0_1px_0_#ffffff2b,0_3px_12px_#0002] focus-visible:bg-white/10'
 export function PublicLayout() {
   const location = useLocation()
   const [menu, setMenu] = useState(false)
@@ -31,16 +31,16 @@ export function PublicLayout() {
   }, [pathname, hash])
   return <>
     <header className={`${wrap} absolute inset-x-0 top-0 z-40 pt-4 sm:pt-6`}>
-      <div className={`relative flex min-h-[70px] items-center justify-between border border-[#a5b393]/18 px-3 text-[#f0f0e9] shadow-[0_12px_35px_#0003] sm:px-5 ${intro ? 'rounded-[30px] bg-[#252d24]' : 'rounded-[16px] bg-[#252b24]/80 backdrop-blur-xl'}`}>
+      <div className={`relative flex min-h-[70px] items-center justify-between border border-[#a5b393]/18 px-3 text-[#f0f0e9] backdrop-blur-xl sm:px-5 ${intro ? 'rounded-[30px] bg-[linear-gradient(155deg,#f0ffe018,#f0ffe007_48%,#e4f6cd12)] shadow-[inset_0_1px_0_#e9f3de26,0_12px_35px_#0003] transition-[border-color,box-shadow] duration-200 hover:border-[#d7e5c0]/32 hover:shadow-[inset_0_1px_0_#e9f3de40,0_14px_38px_#0004]' : 'rounded-[16px] bg-[#252b24]/80 shadow-[0_12px_35px_#0003]'}`}>
         <Brand light />
-        <nav aria-label="Public navigation" className={`hidden items-center lg:flex ${intro ? 'gap-1.5' : 'gap-9'}`}>{publicLinks.map(([label, url]) => <Link key={label} aria-current={`${pathname}${hash}` === url ? 'page' : undefined} to={url} className={`inline-flex min-h-11 items-center text-sm font-bold transition-colors hover:text-white ${intro ? introNavLink : ''} ${`${pathname}${hash}` === url ? 'text-moss' : 'text-[#c6cbc0]'}`}>{label}</Link>)}</nav>
+        <nav aria-label="Public navigation" className={`hidden items-center lg:flex ${intro ? 'gap-1.5' : 'gap-9'}`}>{publicLinks.map(([label, url]) => <Link key={label} aria-current={`${pathname}${hash}` === url ? 'page' : undefined} to={url} className={`inline-flex min-h-11 items-center text-sm font-bold transition hover:text-white ${intro ? glassHover : ''} ${`${pathname}${hash}` === url ? 'text-moss' : 'text-[#c6cbc0]'}`}>{label}</Link>)}</nav>
         <div className="flex items-center gap-2 sm:gap-4">
-          <Link to="/auth/login" className={`hidden min-h-11 items-center text-sm font-bold sm:inline-flex ${intro ? introNavLink : 'px-2'}`}>Sign In</Link>
-          <Link to="/auth/register" className={`${solid} hidden min-h-11 py-2 sm:inline-flex ${intro ? 'rounded-full' : ''}`}>Get Started {!intro && <ArrowUpRight size={15} />}</Link>
-          <button type="button" className={`grid size-11 place-items-center lg:hidden ${intro ? introNavLink : 'rounded-lg'}`} aria-label={menu ? 'Close menu' : 'Open menu'} aria-expanded={menu} onClick={() => setMenu(!menu)}>{menu ? <X /> : <Menu />}</button>
+          <Link to="/auth/login" className={`hidden min-h-11 items-center text-sm font-bold sm:inline-flex ${intro ? glassHover : 'px-2'}`}>Sign In</Link>
+          <Link to="/auth/register" className={`${solid} hidden min-h-11 py-2 sm:inline-flex ${intro ? 'rounded-full hover:shadow-[inset_0_1px_0_#fff8,0_4px_15px_#0003]' : ''}`}>Get Started <ArrowUpRight size={15} /></Link>
+          <button type="button" className={`grid size-11 place-items-center lg:hidden ${intro ? glassHover : 'rounded-lg'}`} aria-label={menu ? 'Close menu' : 'Open menu'} aria-expanded={menu} onClick={() => setMenu(!menu)}>{menu ? <X /> : <Menu />}</button>
         </div>
-        {menu && <nav aria-label="Mobile navigation" className={`absolute inset-x-0 top-[calc(100%+8px)] grid border border-white/15 bg-[#242b23] p-3 shadow-xl lg:hidden ${intro ? 'rounded-[24px]' : 'rounded-xl'}`}>
-          {[...publicLinks, ['Sign In','/auth/login'], ['Get Started','/auth/register']].map(([label, url]) => <Link className={`flex min-h-11 items-center text-sm font-bold ${intro ? introNavLink : 'rounded-md px-3 hover:bg-white/10'}`} key={label} to={url} onClick={() => setMenu(false)}>{label}</Link>)}
+        {menu && <nav aria-label="Mobile navigation" className={`absolute inset-x-0 top-[calc(100%+8px)] grid border border-white/15 p-3 shadow-xl lg:hidden ${intro ? 'rounded-[24px] bg-[#242b23]/95 backdrop-blur-xl' : 'rounded-xl bg-[#242b23]'}`}>
+          {[...publicLinks, ['Sign In','/auth/login'], ['Get Started','/auth/register']].map(([label, url]) => <Link className={`flex min-h-11 items-center text-sm font-bold ${intro ? glassHover : 'rounded-md px-3 hover:bg-white/10'}`} key={label} to={url} onClick={() => setMenu(false)}>{label}</Link>)}
         </nav>}
       </div>
     </header>
@@ -48,13 +48,30 @@ export function PublicLayout() {
   </>
 }
 
-const files = [
-  { Icon: Image, name: 'conversation.png' },
-  { Icon: ReceiptText, name: 'wallet_receipt.pdf' },
-  { Icon: Link2, name: 'suspicious_link.txt' },
+const scenes = [
+  { label: 'Introduction', tag: 'Digital incident documentation', title: ['Every digital', 'incident leaves', 'evidence.'], desc: 'One secure place to document, organise and preserve everything that happened.' },
+  { label: 'The incident', tag: 'Capture what happened', title: ['It starts with', 'a few scattered', 'clues.'], desc: 'A message, a payment receipt, a suspicious link. Give each piece of evidence a place.' },
+  { label: 'Collection', tag: 'Build an evidence collection', title: ['Bring the pieces', 'into one place.'], desc: 'Keep original files together with clear names, categories and recorded timestamps.' },
+  { label: 'Integrity', tag: 'Preserve the original', title: ['Check that the', 'bytes still match.'], desc: 'A SHA-256 digest checks file consistency against a prior digest, not authenticity.' },
+  { label: 'Timeline', tag: 'Put events in order', title: ['See the sequence.', 'Tell the story.'], desc: 'Separate when an event happened from when you wrote it down.' },
+  { label: 'Your case', tag: 'Ready to report', title: ['From confusion to', 'organised evidence.'], desc: 'Turn your files, timeline and findings into a clear report you can take to the proper authorities.' },
 ]
-function Orbit() {
-  return <div aria-hidden="true" className="pointer-events-none relative mx-auto aspect-[1.13] w-full max-w-[700px] select-none text-[#e4e9db]">
+const files = [
+  { Icon: Image, name: 'conversation.png', type: 'Screenshot' },
+  { Icon: ReceiptText, name: 'wallet_receipt.pdf', type: 'Payment receipt' },
+  { Icon: Link2, name: 'suspicious_link.txt', type: 'URL indicator' },
+]
+const clamp = (value: number) => Math.max(0, Math.min(1, value))
+const ease = (value: number) => { const t = clamp(value); return t * t * (3 - 2 * t) }
+function sample(phase: number, values: number[]) {
+  const i = Math.min(values.length - 2, Math.floor(phase))
+  return values[i] + (values[i + 1] - values[i]) * ease(phase - i)
+}
+function sceneWeight(phase: number, scene: number) { return 1 - ease((Math.abs(phase - scene) - .19) / .62) }
+function Orbit({ phase }: { phase: number }) {
+  const pull = ease((phase - .95) / 1.15), spread = ease(phase) * (1 - pull)
+  const integrity = sceneWeight(phase, 3), timeline = sceneWeight(phase, 4), fileWeight = 1 - integrity - timeline
+  return <div aria-hidden="true" className="pointer-events-none relative mx-auto aspect-[1.13] w-full max-w-[700px] select-none text-[#e4e9db]" style={{ transform: `translate3d(${sample(phase, [0, 2, -3, -2, 2, -4])}%, ${sample(phase, [0, 4, -3, 3, -4, 1])}%, 0) scale(${sample(phase, [1, 1.04, 1.04, 1.10, 1.03, 1.08])})` }}>
     <svg viewBox="0 0 650 570" className="absolute inset-0 h-full w-full" fill="none">
       <defs>
         <pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".8" fill="#a8b698" opacity=".38" /></pattern>
@@ -76,41 +93,89 @@ function Orbit() {
       <g stroke="#bdcba0" strokeOpacity=".64"><path d="M85 122v14m-7-7h14m491 280v14m-7-7h14M155 478v12m-6-6h12M573 90v12m-6-6h12"/><circle cx="113" cy="237" r="7"/><circle cx="573" cy="377" r="7"/></g>
     </svg>
     <span className="absolute left-[10%] top-[30%] font-mono text-[12px] tracking-wide text-[#a6b297]">+</span>
-    <div className="absolute left-[23%] top-[27%] w-[58%] -rotate-[9deg] rounded-[14px] border border-[#bacc9b]/40 bg-[linear-gradient(146deg,#59644edb,#292f27f5_50%,#272d23ed)] p-[3.1%] shadow-[0_26px_55px_#0008,inset_0_1px_1px_#e4f3bb26] backdrop-blur-xl">
+    <span className="absolute bottom-[13%] right-[13%] hidden font-mono text-xs tracking-[.13em] text-[#adb89e] sm:block">CASE RECORD</span>
+    <div className="absolute left-[23%] top-[27%] w-[58%] border border-[#bacc9b]/40 bg-[linear-gradient(146deg,#59644edb,#292f27f5_50%,#272d23ed)] p-[3.1%] shadow-[0_26px_55px_#0008,inset_0_1px_1px_#e4f3bb26] backdrop-blur-xl" style={{ transform: `translate3d(0, ${sample(phase, [0, 3, -2, -3, -2, 0])}%, 0) rotate(${sample(phase, [-9, -13, -3, 0, 2, -2])}deg) scale(${sample(phase, [1, .94, 1.03, 1.06, 1.02, 1.08])})`, borderRadius: `${sample(phase, [14, 16, 21, 27, 19, 24])}px` }}>
       <div className="mb-[7%] flex items-center gap-2">
         <div className="grid size-8 shrink-0 place-items-center rounded-lg border border-[#bccaa2]/30 bg-[#c0cf9d]/10 text-moss sm:size-10"><FolderOpen className="size-4 sm:size-5" strokeWidth={1.6} /></div>
-        <span className="min-w-0 text-sm leading-tight font-extrabold sm:text-lg">Incident workspace</span>
+        <div className="min-w-0">
+          <div className="font-mono text-xs font-medium tracking-[.08em] text-[#c1cfaf]">CASE FILE</div>
+          <div className="grid text-sm font-extrabold sm:text-lg">{[['Incident workspace', fileWeight], ['Integrity check', integrity], ['Incident timeline', timeline]].map(([name, opacity]) => <span key={name} className="col-start-1 row-start-1 truncate" style={{ opacity:Number(opacity) }}>{name}</span>)}</div>
+        </div>
       </div>
-      <div className="space-y-2">{files.map(({ Icon, name }) => <div key={name} className="flex items-center gap-2 rounded-md border border-white/10 bg-[#161b16]/55 px-[4%] py-[4%]">
+      <div className="grid">
+        <div className="col-start-1 row-start-1 grid h-full content-center gap-2 rounded-lg border border-white/10 bg-[#171c16]/55 p-3" style={{ opacity: integrity, transform: `scale(${.93 + .07 * integrity})` }}><Fingerprint size={22} className="text-moss" /><span className="text-sm font-bold">Digest matches</span></div>
+        <div className="col-start-1 row-start-1 space-y-1.5" style={{ opacity:1 - integrity, transform:`scale(${1 - integrity * .06})` }}>{files.map(({ Icon, name, type }, i) => <div key={name} className="flex items-center gap-2 rounded-md border border-white/10 bg-[#161b16]/55 p-[2.6%]" style={{ transform: `translateX(${timeline * (i - 1) * 5}%)` }}>
           <Icon size={15} className="shrink-0 text-[#d2dcb9]" strokeWidth={1.55} />
-          <span className="min-w-0 grow truncate text-sm font-bold">{name}</span>
-          <Check className="shrink-0 text-moss" size={14} />
-      </div>)}</div>
+          <div className="grid min-w-0 grow text-xs font-bold sm:text-sm"><span className="col-start-1 row-start-1 truncate" style={{ opacity: 1 - timeline }}>{name}</span><span className="col-start-1 row-start-1 truncate" style={{ opacity: timeline }}>{type}</span><div className="hidden font-mono text-xs font-normal text-[#bfcab4] sm:block">{type}</div></div>
+          <div className="grid shrink-0 text-moss"><Check size={14} className="col-start-1 row-start-1" style={{ opacity:1 - timeline }} /><Clock3 size={14} className="col-start-1 row-start-1" style={{ opacity:timeline }} /></div>
+        </div>)}</div>
+      </div>
+      <div className="mt-[5%] flex items-center gap-1.5 font-mono text-xs text-[#d3dfb5]"><span className="size-1.5 rounded-full bg-[#c4d69a]" /><span className="grid"><span className="col-start-1 row-start-1" style={{opacity:1-timeline}}>Originals preserved</span><span className="col-start-1 row-start-1" style={{opacity:timeline}}>Events recorded</span></span></div>
     </div>
     {[
-      { Icon: MessageSquare, label: 'Conversation', position: 'right-[1%] top-[16%] rotate-[10deg]' },
-      { Icon: ReceiptText, label: 'Payment receipt', position: 'bottom-[22%] left-[1%] -rotate-[12deg]' },
-      { Icon: Link2, label: 'Suspicious link', position: 'bottom-[17%] right-[1%] rotate-[8deg]' },
-    ].map(({ Icon, label, position }) => <div key={label} className={`absolute ${position} flex items-center gap-2 rounded-lg border border-[#a6b694]/40 bg-[linear-gradient(140deg,#4c5845ed,#252c24f5)] p-2 shadow-[0_14px_30px_#0007,inset_0_1px_0_#c1d1b738] backdrop-blur-md sm:gap-2.5 sm:p-3`}>
+      { Icon: MessageSquare, label: 'Conversation', detail: 'Message screenshot', position: 'right-[1%] top-[16%]', x: -80, y: 100, rotate: 10 },
+      { Icon: ReceiptText, label: 'Payment receipt', detail: 'PDF document', position: 'bottom-[22%] left-[1%]', x: 90, y: -45, rotate: -12 },
+      { Icon: Link2, label: 'Suspicious link', detail: 'URL indicator', position: 'bottom-[17%] right-[1%]', x: -85, y: -85, rotate: 8 },
+    ].map(({ Icon, label, detail, position, x, y, rotate }) => <div key={label} className={`absolute ${position} flex items-center gap-2 rounded-lg border border-[#a6b694]/40 bg-[linear-gradient(140deg,#4c5845ed,#252c24f5)] p-2 text-xs shadow-[0_14px_30px_#0007,inset_0_1px_0_#c1d1b738] backdrop-blur-md sm:gap-2.5 sm:p-3`} style={{ opacity: 1 - pull, transform: `translate3d(${x * (pull - spread * .12)}%, ${y * (pull - spread * .22)}%, 0) rotate(${rotate * (1 - pull) + spread * 3}deg) scale(${1 + .06 * spread - .36 * pull})` }}>
       <span className="grid size-7 shrink-0 place-items-center rounded-md border border-[#c0cd9c]/30 bg-[#c2d1a2]/10 text-moss sm:size-9"><Icon size={16} strokeWidth={1.6} /></span>
-      <b className="hidden text-sm sm:block">{label}</b>
+      <span><b className="block sm:text-sm">{label}</b><span className="hidden font-mono text-xs text-[#c0cbb7] sm:block">{detail}</span></span>
     </div>)}
   </div>
 }
 
 function Hero() {
-  return <section aria-label="Introducing Scamtrace" className="relative isolate flex min-h-svh flex-col overflow-hidden bg-[radial-gradient(ellipse_at_76%_53%,#303a2a_0%,#1e261d_32%,#151a16_68%)] pt-[112px] text-[#f3f3e9]">
-      <div className={`${wrap} grid grow content-center items-center pb-6 min-[900px]:grid-cols-[1fr_1.05fr] min-[900px]:pb-10`}>
-        <div className="relative z-10 min-w-0 pt-7 min-[900px]:pt-0">
-          <h1 className="text-[clamp(2.85rem,8vw,4.65rem)] leading-[1.01] font-extrabold tracking-[-.064em] min-[900px]:text-[clamp(3.3rem,5.65vw,5.95rem)]">Every digital<br />incident leaves<br /><span className="text-moss">evidence.</span></h1>
-          <p className="mt-5 max-w-[410px] text-base leading-relaxed text-[#c9cdc0] sm:text-lg">One secure place to document, organise and preserve everything that happened.</p>
+  const ref = useRef<HTMLElement>(null)
+  const [progress, setProgress] = useState(0)
+  useEffect(() => {
+    const active = matchMedia('(min-width: 900px) and (prefers-reduced-motion: no-preference)')
+    let frame = 0
+    const compute = () => {
+      frame = 0
+      if (!active.matches || !ref.current) { setProgress(0); return }
+      const { top, height } = ref.current.getBoundingClientRect()
+      const pinned = ref.current.firstElementChild?.getBoundingClientRect().height || innerHeight
+      setProgress(Math.max(0, Math.min(1, -top / Math.max(1, height - pinned))))
+    }
+    const request = () => { if (!frame) frame = requestAnimationFrame(compute) }
+    request()
+    window.addEventListener('scroll', request, { passive: true }); window.addEventListener('resize', request); active.addEventListener('change', request)
+    return () => { cancelAnimationFrame(frame); window.removeEventListener('scroll', request); window.removeEventListener('resize', request); active.removeEventListener('change', request) }
+  }, [])
+  const phase = clamp((progress - .035) / .925) * 5
+  const index = Math.round(phase)
+  const textX = sample(phase, [0, 5, 1, 7, 0, 4])
+  const textY = sample(phase, [0, -42, 38, -38, 35, 0])
+  return <section ref={ref} aria-label="Introducing Scamtrace" className="relative bg-[#151a16] text-[#f3f3e9] min-[900px]:motion-safe:h-[365svh]">
+    <div className="relative isolate flex min-h-svh flex-col overflow-hidden bg-[radial-gradient(ellipse_at_76%_53%,#303a2a_0%,#1e261d_32%,#151a16_68%)] pt-[112px] min-[900px]:motion-safe:sticky min-[900px]:motion-safe:top-0">
+      <div className={`${wrap} grid grow content-center items-center pb-4 min-[900px]:grid-cols-[1fr_1.05fr] min-[900px]:pb-6`}>
+        <div className="relative z-10 min-w-0 pt-7 min-[900px]:pt-0" style={{ transform: `translate3d(${textX}%, ${textY}px, 0)` }}>
+          <h1 className="sr-only">Every digital incident leaves evidence.</h1>
+          <div className="grid">
+            {scenes.map((scene, i) => {
+              const weight = sceneWeight(phase, i)
+              const opacity = weight ** 1.65
+              const active = i === index
+              return <div key={scene.label} aria-hidden={!active} className={`col-start-1 row-start-1 self-end ${i ? 'hidden min-[900px]:motion-safe:block' : ''} ${active ? '' : 'pointer-events-none select-none'}`} style={{ opacity, transform:`translate3d(${(1 - weight) * (i < phase ? -12 : 14)}px, ${(1 - weight) * (i < phase ? -27 : 28)}px, 0) scale(${.975 + weight * .025})`, transformOrigin:'left center' }}>
+                <div className={`${eyebrow} mb-5 inline-flex max-w-full items-center gap-2.5 rounded-full border border-[#a4b588]/25 bg-[#a4b588]/[.07] px-3.5 py-2 text-moss sm:mb-7`}><span className="size-1.5 shrink-0 rounded-full bg-[#bacb91]" />{scene.tag}</div>
+                <p aria-hidden={i === 0 || undefined} className="text-[clamp(2.85rem,8vw,4.65rem)] leading-[1.01] font-extrabold tracking-[-.064em] min-[900px]:text-[clamp(3.3rem,5.65vw,5.95rem)]">{scene.title.map((line, lineIndex) => <span key={line} className={`block ${lineIndex === scene.title.length - 1 ? 'text-moss' : ''}`}>{line}</span>)}</p>
+                <p className="mt-5 max-w-[410px] text-base leading-relaxed text-[#c9cdc0] sm:text-lg">{scene.desc}</p>
+              </div>
+            })}
+          </div>
           <div className="mt-7 flex flex-wrap gap-3 sm:mt-8">
-            <Link className={solid} to="/auth/register">Create Your Case</Link>
-            <Link className={outline} to="/#how">Explore How It Works</Link>
+            <Link className={solid} to="/auth/register">{index === 5 ? 'Start Documenting Your Incident' : 'Create Your Case'} <ArrowUpRight size={17} /></Link>
+            <Link className={outline} to="/#how">Explore How It Works <ArrowDownRight size={16} /></Link>
           </div>
         </div>
-        <Orbit />
+        <Orbit phase={phase} />
       </div>
+      <div className={`${wrap} relative z-10 pb-5`}>
+        <div className="flex items-center justify-between gap-4 border-t border-[#afbc9e]/20 pt-3">
+          <Link to="/#problem" aria-label="Skip to the next section" className="group inline-flex min-h-11 min-w-11 items-center gap-3 text-[#ccd4bf]"><span className="grid size-8 place-items-center rounded-full border border-[#a4b588]/35 transition group-hover:bg-white/10"><ArrowDown size={14} /></span><span className={`${eyebrow} hidden min-[375px]:inline`}>Scroll to explore</span></Link>
+          <div className="hidden items-center gap-3 min-[900px]:motion-safe:flex"><span className="font-mono text-xs text-[#c0cbb2]">{scenes[index].label}</span><span aria-hidden="true" className="flex items-center gap-1.5">{scenes.map((scene, i) => <span key={scene.label} className="h-1 w-3 rounded-full bg-moss" style={{ opacity:.24 + .76 * sceneWeight(phase, i), transform:`scaleX(${.68 + .32 * sceneWeight(phase, i)})` }} />)}</span></div>
+        </div>
+      </div>
+    </div>
   </section>
 }
 const problems = [
