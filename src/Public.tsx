@@ -4,6 +4,7 @@ import { Link, Outlet, useLocation, useNavigate, useParams } from 'react-router'
 import { limitation, useStore } from './case-data'
 import { ThemeToggle, useTheme } from './theme'
 import { LanguageToggle, useLanguage } from './language'
+import LandingRebuild, { canPlayRebuild } from './LandingRebuild'
 
 const police = 'https://cyberbureau.nepalpolice.gov.np/'
 const solid = 'inline-flex min-h-12 items-center justify-center gap-3 rounded-lg bg-public-action px-5 py-3 text-sm font-extrabold text-public-action-ink transition hover:bg-public-action-hover active:scale-[.98]'
@@ -62,6 +63,13 @@ export function PublicLayout() {
   const { mode } = useTheme()
   const { pathname, hash } = location
   const intro = pathname === '/'
+  const [rebuild, setRebuild] = useState(canPlayRebuild)
+  const rebuilding = intro && !hash && rebuild
+  const publicPage = useRef<HTMLDivElement>(null)
+  function finishRebuild(restoreFocus: boolean) {
+    setRebuild(false)
+    if (restoreFocus) requestAnimationFrame(() => publicPage.current?.querySelector<HTMLElement>('header a')?.focus({ preventScroll: true }))
+  }
   const lightNav = mode === 'light'
   const hover = lightNav ? 'rounded-full border border-transparent px-3 transition-[background-color,border-color,box-shadow] duration-200 hover:border-white/70 hover:bg-white/45 hover:shadow-[inset_0_1px_1px_#fff9] focus-visible:bg-white/45' : glassHover
   useEffect(() => {
@@ -73,6 +81,7 @@ export function PublicLayout() {
     return () => cancelAnimationFrame(frame)
   }, [pathname, hash])
   return <>
+    <div ref={publicPage} inert={rebuilding}>
     <svg width="0" height="0" aria-hidden="true" className="pointer-events-none absolute">
       <defs><filter id="scamtrace-nav-lens" x="0%" y="-12%" width="100%" height="124%" colorInterpolationFilters="sRGB">
         <feImage href={lensMap} x="0%" y="0%" width="100%" height="100%" preserveAspectRatio="none" result="curvature" />
@@ -101,6 +110,8 @@ export function PublicLayout() {
       </div>
     </header>
     <Outlet />
+    </div>
+    {rebuilding && <LandingRebuild onFinish={finishRebuild} />}
   </>
 }
 

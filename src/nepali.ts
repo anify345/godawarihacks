@@ -183,4 +183,11 @@ export const nepali: Readonly<Record<string, string>> = {
   'Demo workspace': 'डेमो कार्यक्षेत्र',
   'Tab only · Use sample data · Refreshing clears this session.': 'यो ट्याबमा मात्र · नमुना डेटा प्रयोग गर्नुहोस् · रिफ्रेस गर्दा सत्र मेटिन्छ।',
   'Workspace tools are currently in English.': 'कार्यक्षेत्रका उपकरणहरू हाल अंग्रेजीमा छन्।',
+  'Website introduction': 'वेबसाइटको परिचय',
+  'Skip intro': 'परिचय छोड्नुहोस्',
+  'Designer': 'डिजाइनर',
+  'Writer': 'लेखक',
+  'Archivist': 'अभिलेखकर्ता',
+  'Builder': 'निर्माता',
+  'Editor': 'सम्पादक',
 }
