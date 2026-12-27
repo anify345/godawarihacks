@@ -23,9 +23,10 @@ import {
   X,
 } from 'lucide-react';
 import { Link, Outlet, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { limitation, useStore } from './case-data';
+import { limitation } from './case-data';
 import { ThemeToggle, useTheme } from './theme';
 import { LanguageToggle, useLanguage } from './language';
+import { useAuth } from './context/AuthContext';
 import LandingRebuild, { canPlayRebuild } from './LandingRebuild';
 
 const police = 'https://cyberbureau.nepalpolice.gov.np/';
@@ -723,7 +724,7 @@ export function Home() {
               {t('Lekha keeps original files unchanged within the workspace and records an SHA-256 digest for each. The activity log tracks important actions but is not tamper-proof.')}
             </p>
             <p>
-              {t(limitation)} {t('This frontend demo keeps data in the current tab and does not enforce account-based access. Use sample information only.')}
+              {t(limitation)} {t('Your cases and uploaded evidence are associated with your account and stored by the application. The audit history is hash-linked but is not tamper-proof.')}
             </p>
             <Link to="/privacy" className={`inline-flex min-h-11 items-center gap-2 font-bold ${mode === 'light' ? 'text-detail' : 'text-moss'}`}>
               {t('Read the privacy information')} <ArrowRight size={16} />
@@ -771,7 +772,7 @@ export function Auth() {
   const { mode } = useParams();
   const { mode: themeMode } = useTheme();
   const navigate = useNavigate();
-  const { setProfile } = useStore();
+  const { login, register: createAccount } = useAuth();
   const [visible, setVisible] = useState(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -787,16 +788,12 @@ export function Auth() {
 
   const title = register ? 'Create your account' : forgot ? 'Forgot your password?' : reset ? 'Reset your password' : 'Welcome back';
 
-  function submit(e) {
+  async function submit(e) {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
     const name = String(data.get('name') ?? '').trim();
     const email = String(data.get('email') ?? '').trim();
     const pw = data.get('password');
-    if (forgot || reset) {
-      setError('Password recovery is not connected in this frontend demo. You can still open the demo workspace.');
-      return;
-    }
     if (register && !name) {
       setError('Enter a name to display in the workspace.');
       return;
@@ -806,10 +803,16 @@ export function Auth() {
       return;
     }
     setBusy(true);
-    requestAnimationFrame(() => {
-      setProfile({ name: name || email.split('@')[0], email });
+    setError('');
+    try {
+      if (register) await createAccount({ name, email, password: pw });
+      else await login(email, pw);
       navigate('/app', { state: { welcome: true } });
-    });
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
@@ -830,19 +833,26 @@ export function Auth() {
         <div className={`w-full max-w-lg rounded-3xl border border-line bg-panel p-6 text-ink sm:p-9 ${themeMode === 'light' ? 'shadow-[0_12px_32px_#293d2015]' : 'shadow-2xl'}`}>
           <h2 className="text-3xl font-extrabold tracking-[-.045em]">{t(title)}</h2>
           <p className="mt-2 text-sm leading-relaxed text-muted">
-            {t('Demo only. No account is created and passwords aren’t stored or sent. Use sample details, not real credentials.')}
+            {t(forgot || reset
+              ? 'Password recovery is not available yet. Contact support if you cannot access your account.'
+              : 'Your account and private workspace are securely stored. Passwords are hashed before they are saved.')}
           </p>
+          {forgot || reset ? (
+            <Link className="mt-5 inline-flex min-h-11 items-center underline" to="/auth/login">
+              {t('Back to sign in')}
+            </Link>
+          ) : (
           <form onSubmit={submit} key={mode} className="mt-6 grid gap-4">
             {register && (
               <label className="grid gap-1.5 text-sm font-bold">
                 {t('Full Name')}
-                <input required name="name" autoComplete="name" className={publicInput} />
+                <input required name="name" minLength={2} maxLength={80} autoComplete="name" className={publicInput} />
               </label>
             )}
             {!reset && (
               <label className="grid gap-1.5 text-sm font-bold">
                 {t('Email Address')}
-                <input required name="email" type="email" autoComplete="email" className={publicInput} />
+                <input required name="email" type="email" maxLength={254} autoComplete="email" className={publicInput} />
               </label>
             )}
             {!forgot && (
@@ -853,6 +863,7 @@ export function Auth() {
                     required
                     name="password"
                     minLength={8}
+                    maxLength={128}
                     type={visible ? 'text' : 'password'}
                     autoComplete={register || reset ? 'new-password' : 'current-password'}
                     className={`${publicInput} pr-12`}
@@ -873,7 +884,7 @@ export function Auth() {
             {(register || reset) && (
               <label className="grid gap-1.5 text-sm font-bold">
                 {t('Confirm Password')}
-                <input required minLength={8} name="confirm" type={visible ? 'text' : 'password'} autoComplete="new-password" className={publicInput} />
+                <input required minLength={8} maxLength={128} name="confirm" type={visible ? 'text' : 'password'} autoComplete="new-password" className={publicInput} />
               </label>
             )}
             {error && (
@@ -882,23 +893,23 @@ export function Auth() {
               </p>
             )}
             <button disabled={busy} className={solid}>
-              {t(busy ? 'Opening workspace…' : register ? 'Continue to Demo' : forgot ? 'Request Reset Link' : reset ? 'Reset Password' : 'Sign In to Demo')}{' '}
+              {t(busy ? 'Opening workspace…' : register ? 'Create Account' : forgot ? 'Request Reset Link' : reset ? 'Reset Password' : 'Sign In')}{' '}
               <ArrowRight size={16} />
             </button>
           </form>
-          <div className="mt-3 flex flex-wrap gap-x-4 text-sm font-bold text-detail">
-            {mode === 'login' && (
-              <Link className="inline-flex min-h-11 items-center underline" to="/auth/forgot">
-                {t('Forgot password?')}
+          )}
+          {!forgot && !reset && (
+            <div className="mt-3 flex flex-wrap gap-x-4 text-sm font-bold text-detail">
+              {mode === 'login' && (
+                <Link className="inline-flex min-h-11 items-center underline" to="/auth/forgot">
+                  {t('Forgot password?')}
+                </Link>
+              )}
+              <Link className="inline-flex min-h-11 items-center underline" to={register ? '/auth/login' : '/auth/register'}>
+                {t(register ? 'Back to sign in' : 'Create an account')}
               </Link>
-            )}
-            <Link className="inline-flex min-h-11 items-center underline" to={register || forgot || reset ? '/auth/login' : '/auth/register'}>
-              {t(register || forgot || reset ? 'Back to sign in' : 'Create an account')}
-            </Link>
-            <Link className="inline-flex min-h-11 items-center underline" to="/app">
-              {t('Skip to demo')}
-            </Link>
-          </div>
+            </div>
+          )}
         </div>
       </div>
     </main>
@@ -910,7 +921,7 @@ const helpTopics = [
   ['Preserve supporting evidence', 'Keep original screenshots, messages and files without editing them. Save copies in a secure location you control.'],
   ['Organise payment records', 'Record the platform, date, amount and transaction reference. Contact your provider through its official channels.'],
   ['Identify suspicious links', 'Look for misspellings, unexpected requests or pressure to act. Do not open suspicious links; paste the text into Threat Analysis if using sample data.'],
-  ['Use the Lekha workspace', 'Create a case, add evidence and timeline events, then export a report and manifest. The demo is cleared when the page reloads.'],
+  ['Use the Lekha workspace', 'Create a case, add evidence and timeline events, then export a report and manifest. Your workspace is saved to your account.'],
 ];
 
 export function Help({ topic }) {
@@ -924,18 +935,18 @@ export function Help({ topic }) {
       <div className={inside ? '' : `${wrap} py-12 sm:py-16`}>
         <p className={`${eyebrow} text-detail`}>{t('Lekha resources')}</p>
         <h1 className="mt-3 text-4xl font-extrabold tracking-[-.055em] sm:text-5xl">
-          {t(topic === 'privacy' ? 'Privacy information' : topic === 'terms' ? 'Terms of demo use' : 'Help & Digital Safety')}
+          {t(topic === 'privacy' ? 'Privacy information' : topic === 'terms' ? 'Terms of use' : 'Help & Digital Safety')}
         </h1>
         {topic ? (
           <div className="mt-6 max-w-3xl space-y-4 rounded-2xl border border-line bg-panel p-5 leading-relaxed text-muted">
             {topic === 'privacy' ? (
               <>
-                <p>{t('Case text and original files remain in memory in the current tab. Nothing is uploaded to Lekha and the demo does not share files with threat intelligence services. No accounts or passwords are stored.')}</p>
-                <p>{t('Downloads remain on your device. The demo does not provide access controls, encrypted storage, or secure long-term retention. Use sample data only.')}</p>
+                <p>{t('Your account profile, case details, notes, timeline events, findings, audit history, and original evidence files are stored in the application database and associated with your account.')}</p>
+                <p>{t('Threat analysis is performed locally and does not open submitted links or contact external threat intelligence services. Downloads are saved to your device. You can delete your workspace data in Settings.')}</p>
               </>
             ) : (
               <>
-                <p>{t('This is a frontend demonstration, not certified forensic software, legal advice, or an official incident reporting service. Do not enter real credentials or upload sensitive evidence.')}</p>
+                <p>{t('This application is not certified forensic software, legal advice, or an official incident reporting service. Keep your account credentials secure and submit official complaints through the appropriate authorities.')}</p>
                 <p>
                   {t(limitation)} {t('Local audit records are not tamper-proof.')}
                 </p>

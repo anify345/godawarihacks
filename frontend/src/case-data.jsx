@@ -1,4 +1,6 @@
-import { createContext, useContext, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { apiRequest, sha256File, verifyUploadDigests } from './lib/api';
+import { useAuth } from './context/AuthContext';
 
 export const categories = [
   'Digital Wallet Fraud',
@@ -180,7 +182,7 @@ export const reportSections = (c, audits) => [
   ],
   [
     'Important Limitations',
-    `${limitation}\nThis report is not a forensic certification or a substitute for official reporting. Analysis is heuristic. The local audit chain is not tamper-proof.`,
+    `${limitation}\nThis report is not a forensic certification or a substitute for official reporting. Analysis is heuristic. The server-recorded audit chain is not tamper-proof.`,
   ],
 ];
 
@@ -249,60 +251,141 @@ export async function pdf(c, audit) {
 const Context = createContext(null);
 
 function useModel() {
-  const [profile, setProfile] = useState({ name: '', email: '' });
   const [cases, setCases] = useState([]);
   const [audit, setAudit] = useState([]);
   const [draft, setDraft] = useState(blank);
   const [compact, setCompact] = useState(false);
   const [allegations, setAllegations] = useState([]);
-  const chain = useRef(Promise.resolve('Genesis'));
-  const generation = useRef(0);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const { user, updateProfile } = useAuth();
+  const profile = { name: user?.name || '', email: user?.email || '' };
 
-  function log(event, object) {
-    const version = generation.current;
-    chain.current = chain.current
-      .then(async (prev) => {
-        const payload = { event, object, actor: profile.name || 'Demo user', time: now(), prev };
-        const digest = await hash(new TextEncoder().encode(JSON.stringify(payload)).buffer);
-        if (version === generation.current) {
-          setAudit((entries) => [...entries, { ...payload, hash: digest }]);
-        }
-        return digest;
+  const refreshAudit = useCallback(async () => {
+    try {
+      setAudit(await apiRequest('/audit'));
+    } catch (err) {
+      setError(err.message);
+    }
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    if (!user) {
+      setCases([]);
+      setAudit([]);
+      setLoading(false);
+      return undefined;
+    }
+    setLoading(true);
+    setError('');
+    Promise.all([apiRequest('/cases'), apiRequest('/audit')])
+      .then(([caseRecords, auditRecords]) => {
+        if (!active) return;
+        setCases(caseRecords);
+        setAudit(auditRecords);
       })
-      .catch(() => 'Unavailable');
-  }
+      .catch((err) => {
+        if (active) setError(err.message);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [user?.id]);
 
-  function create(details) {
-    const id = `ST-${newId()}`;
-    const created = now();
-    setCases((list) => [
-      { ...details, id, created, updated: created, status: 'Open', evidence: [], timeline: [], findings: [], notes: '', reports: 0 },
-      ...list,
-    ]);
+  async function create(details) {
+    const created = await apiRequest('/cases', {
+      method: 'POST',
+      body: { ...details, status: 'Open' },
+    });
+    setCases((list) => [created, ...list]);
     setDraft(blank);
-    log('Case created', id);
-    return id;
+    await refreshAudit();
+    return created.id;
   }
 
-  function update(id, change, event) {
-    setCases((list) => list.map((c) => (c.id === id ? { ...c, ...change(c), updated: now() } : c)));
-    log(event, id);
+  async function update(id, change, event) {
+    const current = cases.find((item) => item.id === id);
+    if (!current) {
+      setError('The selected case is no longer available.');
+      return false;
+    }
+    const changes = change(current);
+    try {
+      const updated = await apiRequest(`/cases/${id}`, {
+        method: 'PATCH',
+        body: { ...changes, audit_event: event },
+      });
+      setCases((list) => list.map((item) => (item.id === id ? updated : item)));
+      await refreshAudit();
+      return true;
+    } catch (err) {
+      setError(err.message);
+      return false;
+    }
+  }
+
+  async function uploadEvidence(caseId, files, metadata) {
+    const body = new FormData();
+    const digests = [];
+    for (const file of files) {
+      digests.push(await sha256File(file));
+      body.append('files', file);
+    }
+    digests.forEach((digest) => body.append('sha256_hashes', digest));
+    body.append('category', metadata.category);
+    body.append('description', metadata.description || '');
+    body.append('time', metadata.eventTime || '');
+    const stored = await apiRequest(`/cases/${caseId}/evidence`, { method: 'POST', body });
+    const records = verifyUploadDigests(stored, digests);
+    setCases((list) =>
+      list.map((item) =>
+        item.id === caseId ? { ...item, evidence: [...item.evidence, ...records] } : item
+      )
+    );
+    await refreshAudit();
+    return records;
+  }
+
+  async function updateEvidence(evidenceId, changes) {
+    const updated = await apiRequest(`/evidence/${evidenceId}`, {
+      method: 'PATCH',
+      body: changes,
+    });
+    setCases((list) =>
+      list.map((item) =>
+        item.id === updated.case_id
+          ? { ...item, evidence: item.evidence.map((entry) => (entry.id === evidenceId ? updated : entry)) }
+          : item
+      )
+    );
+    await refreshAudit();
+  }
+
+  async function setProfile(nextProfile) {
+    try {
+      await updateProfile(nextProfile.name);
+      return true;
+    } catch (err) {
+      setError(err.message);
+      return false;
+    }
   }
 
   function submitAllegation(item) {
     const record = { ...item, id: `ALG-${newId()}`, submittedAt: now(), status: 'Submitted (local demo)' };
     setAllegations((list) => [record, ...list]);
-    log('Cybercrime allegation submitted', record.id);
     return record;
   }
 
-  function reset() {
-    generation.current++;
-    chain.current = Promise.resolve('Genesis');
+  async function reset() {
+    await apiRequest('/workspace', { method: 'DELETE' });
     setCases([]);
     setAudit([]);
     setDraft(blank);
-    setProfile({ name: '', email: '' });
     setCompact(false);
     setAllegations([]);
   }
@@ -312,6 +395,9 @@ function useModel() {
     setProfile,
     cases,
     audit,
+    loading,
+    error,
+    clearError: () => setError(''),
     draft,
     setDraft,
     compact,
@@ -320,6 +406,8 @@ function useModel() {
     submitAllegation,
     create,
     update,
+    uploadEvidence,
+    updateEvidence,
     reset,
   };
 }

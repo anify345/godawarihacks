@@ -1,25 +1,38 @@
 import logging
+from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, Header, HTTPException, status
+from fastapi import FastAPI, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
-from typing import Optional
-from app.api.auth import router as auth_router
+from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
 
-from app.db.supabase import supabase, supabase_admin
-from app.models import CaseCreate, CaseUpdate
-from app.api.test import router as test_router
+from app.api.auth import router as auth_router
+from app.api.cases import router as workspace_router
+from app.api.realtime import router as realtime_router
+from app.core.config import settings
+from app.db.database import Base, engine
+from app.db import schema  # noqa: F401 - registers ORM tables before create_all
 
 logger = logging.getLogger(__name__)
 
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    if not settings.secret_key and settings.environment.lower() == "production":
+        raise RuntimeError("SCAMTRACE_SECRET_KEY must be configured in production")
+    Base.metadata.create_all(bind=engine)
+    yield
+
+
 app = FastAPI(
     title="SCAMTRACE API",
-    description="Digital Incident Evidence Management Platform",
-    version="1.0.0"
+    description="Authenticated incident cases, evidence, timeline, analysis, and audit history backed by Neon.",
+    version="2.0.0",
+    lifespan=lifespan,
 )
-app.include_router(test_router)
 app.include_router(auth_router)
-# Local React development
+app.include_router(workspace_router)
+app.include_router(realtime_router)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
@@ -27,215 +40,30 @@ app.add_middleware(
         "http://127.0.0.1:5173"
     ],
     allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
+    allow_headers=["Content-Type", "X-CSRF-Token", "Authorization"],
 )
 
 
 @app.get("/")
 def home():
-    return {
-        "message": "Welcome to SCAMTRACE API"
-    }
+    return {"message": "Welcome to SCAMTRACE API"}
 
 
 @app.get("/health")
 def health():
-    return {
-        "status": "running",
-        "application": "SCAMTRACE"
-    }
+    return {"status": "running", "application": "SCAMTRACE"}
 
 
-@app.get("/health/supabase")
-def supabase_health():
+@app.get("/health/database")
+def database_health():
     try:
-        # Test whether the cases table is accessible
-        supabase_admin.table("cases").select("id").limit(1).execute()
-
-        return {
-            "status": "connected",
-            "database": "Supabase",
-            "table": "cases"
-        }
-
-    except Exception:
-        logger.exception("Supabase health check failed")
-        return JSONResponse(
+        with engine.connect() as connection:
+            connection.execute(text("SELECT 1"))
+        return {"status": "connected", "database": engine.dialect.name}
+    except SQLAlchemyError as error:
+        logger.exception("Database health check failed")
+        raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            content={
-                "status": "error",
-                "message": "Supabase connection check failed",
-            },
-        )
-
-
-def get_user_id(authorization: Optional[str] = Header(default=None)) -> str:
-    if not authorization or not authorization.startswith("Bearer "):
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Missing bearer token",
-        )
-
-    token = authorization.removeprefix("Bearer ").strip()
-    if not token:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Missing bearer token",
-        )
-
-    try:
-        response = supabase.auth.get_user(token)
-        if not response.user:
-            raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED,
-                detail="Invalid or expired token",
-            )
-        return str(response.user.id)
-    except HTTPException:
-        raise
-    except Exception as error:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid or expired token",
-        ) from error
-
-
-@app.get("/cases")
-def list_cases(authorization: Optional[str] = Header(default=None)):
-    user_id = get_user_id(authorization)
-    try:
-        response = (
-            supabase_admin.table("cases")
-            .select("*")
-            .eq("owner_id", user_id)
-            .order("created_at", desc=True)
-            .execute()
-        )
-        return {"cases": response.data}
-    except Exception as error:
-        raise HTTPException(
-            status_code=status.HTTP_502_BAD_GATEWAY,
-            detail=f"Unable to load cases: {error}",
-        ) from error
-
-
-@app.post("/cases", status_code=status.HTTP_201_CREATED)
-def create_case(
-    payload: CaseCreate,
-    authorization: Optional[str] = Header(default=None),
-):
-    user_id = get_user_id(authorization)
-    try:
-        record = payload.model_dump()
-        record["owner_id"] = user_id
-        response = supabase_admin.table("cases").insert(record).execute()
-        if not response.data:
-            raise HTTPException(
-                status_code=status.HTTP_502_BAD_GATEWAY,
-                detail="Case was not created",
-            )
-        return response.data[0]
-    except HTTPException:
-        raise
-    except Exception as error:
-        raise HTTPException(
-            status_code=status.HTTP_502_BAD_GATEWAY,
-            detail=f"Unable to create case: {error}",
-        ) from error
-
-
-@app.get("/cases/{case_id}")
-def get_case(
-    case_id: str,
-    authorization: Optional[str] = Header(default=None),
-):
-    user_id = get_user_id(authorization)
-    try:
-        response = (
-            supabase_admin.table("cases")
-            .select("*")
-            .eq("id", case_id)
-            .eq("owner_id", user_id)
-            .maybe_single()
-            .execute()
-        )
-        if not response.data:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail="Case not found",
-            )
-        return response.data
-    except HTTPException:
-        raise
-    except Exception as error:
-        raise HTTPException(
-            status_code=status.HTTP_502_BAD_GATEWAY,
-            detail=f"Unable to load case: {error}",
-        ) from error
-
-
-@app.patch("/cases/{case_id}")
-def update_case(
-    case_id: str,
-    payload: CaseUpdate,
-    authorization: Optional[str] = Header(default=None),
-):
-    user_id = get_user_id(authorization)
-    updates = payload.model_dump(exclude_unset=True)
-    if not updates:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="No fields provided",
-        )
-
-    try:
-        response = (
-            supabase_admin.table("cases")
-            .update(updates)
-            .eq("id", case_id)
-            .eq("owner_id", user_id)
-            .execute()
-        )
-        if not response.data:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail="Case not found",
-            )
-        return response.data[0]
-    except HTTPException:
-        raise
-    except Exception as error:
-        raise HTTPException(
-            status_code=status.HTTP_502_BAD_GATEWAY,
-            detail=f"Unable to update case: {error}",
-        ) from error
-
-
-@app.delete("/cases/{case_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_case(
-    case_id: str,
-    authorization: Optional[str] = Header(default=None),
-):
-    user_id = get_user_id(authorization)
-    try:
-        response = (
-            supabase_admin.table("cases")
-            .delete()
-            .eq("id", case_id)
-            .eq("owner_id", user_id)
-            .execute()
-        )
-        if not response.data:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail="Case not found",
-            )
-        return None
-    except HTTPException:
-        raise
-    except Exception as error:
-        raise HTTPException(
-            status_code=status.HTTP_502_BAD_GATEWAY,
-            detail=f"Unable to delete case: {error}",
+            detail="Database connection check failed",
         ) from error

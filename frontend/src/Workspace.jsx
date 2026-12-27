@@ -24,10 +24,13 @@ import {
   Upload,
   X,
 } from 'lucide-react';
-import { Link, NavLink, Outlet, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Brand } from './Public';
+import { RealtimeUpdates } from './components/RealtimeUpdates';
 import { ThemeToggle, useTheme } from './theme';
 import { LanguageToggle, useLanguage } from './language';
+import { useAuth } from './context/AuthContext';
+import { apiRequest, downloadFile, fetchFile } from './lib/api';
 import {
   analyse,
   categories,
@@ -172,16 +175,23 @@ export function Shell() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const { language, t } = useLanguage();
-  const { profile, compact, reset } = useStore();
+  const { profile, compact, error, clearError, loading: workspaceLoading } = useStore();
+  const { user, loading: authLoading, logout: signOut } = useAuth();
   const { mode } = useTheme();
   const [open, setOpen] = useState(false);
   const [logout, setLogout] = useState(false);
+  const [logoutError, setLogoutError] = useState('');
 
   useEffect(() => {
     setOpen(false);
     if (window.__lekhaLenis) window.__lekhaLenis.scrollTo(0, { immediate: true });
     else window.scrollTo(0, 0);
   }, [pathname]);
+
+  if (authLoading) {
+    return <main className="grid min-h-screen place-items-center text-sm font-bold">Loading your workspace…</main>;
+  }
+  if (!user) return <Navigate to="/auth/login" replace />;
 
   const navigation = (
     <nav aria-label={t('Workspace navigation')} className="mt-8 grid gap-1">
@@ -218,11 +228,11 @@ export function Shell() {
           <ThemeToggle label className="mb-3 w-full justify-start px-3" />
           <div className="flex min-w-0 items-center gap-3 border-t border-current/15 pt-5">
             <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[#cbd9b1] text-sm font-extrabold text-[#21341d]">
-              {(profile.name || 'Demo')[0].toUpperCase()}
+              {(profile.name || 'A')[0].toUpperCase()}
             </span>
             <div className="min-w-0">
-              <p className="truncate text-sm font-bold">{profile.name || t('Demo user')}</p>
-              <p className="truncate text-sm text-chrome-muted">{profile.email || t('Local workspace')}</p>
+              <p className="truncate text-sm font-bold">{profile.name || t('Account')}</p>
+              <p className="truncate text-sm text-chrome-muted">{profile.email}</p>
             </div>
           </div>
           <button
@@ -271,20 +281,27 @@ export function Shell() {
       )}
 
       {logout && (
-        <Modal localized name={t('Log out of this demo?')} close={() => setLogout(false)}>
+        <Modal localized name={t('Log out of your account?')} close={() => setLogout(false)}>
           <p className={quiet}>
-            {t('This ends the session and clears the cases and files you added. Download anything you want to keep before logging out.')}
+            {t('This ends your current session. Your saved cases and evidence remain private to your account and will be available when you sign in again.')}
           </p>
+          {logoutError && <p role="alert" className="mt-3 font-bold text-danger">{logoutError}</p>}
           <div className="mt-5 flex flex-wrap gap-2">
             <button
               type="button"
               className={mainButton}
-              onClick={() => {
-                reset();
-                navigate('/');
+              onClick={async () => {
+                setLogoutError('');
+                try {
+                  await signOut();
+                  setLogout(false);
+                  navigate('/');
+                } catch (err) {
+                  setLogoutError(err.message);
+                }
               }}
             >
-              {t('Log Out and Clear Session')}
+              {t('Log Out')}
             </button>
             <button type="button" className={altButton} onClick={() => setLogout(false)}>
               {t('Cancel')}
@@ -297,12 +314,19 @@ export function Shell() {
         <div className={`mx-auto w-full ${compact ? 'max-w-[1010px]' : 'max-w-[1500px]'} min-w-0 px-4 pt-5 pb-12 sm:px-8 lg:px-10`}>
           <div className="mb-7 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-line bg-soft px-3 py-2.5 text-sm text-detail">
             <ShieldCheck size={17} className="shrink-0" />
-            <strong>{t('Demo workspace')}</strong>
-            <span>{t('Tab only · Use sample data · Refreshing clears this session.')}</span>
+            <strong>{t('Private workspace')}</strong>
+            <span>{t('Your cases and evidence are saved to your account.')}</span>
             {language === 'ne' && pathname !== '/app/help' && (
               <span className="basis-full">{t('Workspace tools are currently in English.')}</span>
             )}
           </div>
+          {workspaceLoading && <p role="status" className="mb-4 text-sm text-muted">Loading your saved cases…</p>}
+          {error && (
+            <div role="alert" className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-danger-soft p-3 text-sm font-bold text-danger">
+              <span>{error}</span>
+              <button type="button" className="min-h-11 px-2 underline" onClick={clearError}>Dismiss</button>
+            </div>
+          )}
           <div key={pathname} lang="en" className="lekha-route-enter">
             <Outlet />
           </div>
@@ -375,7 +399,7 @@ export function Dashboard() {
       </Title>
       {location.state?.welcome && (
         <p role="status" className="mb-5 rounded-lg bg-selected p-3 text-sm font-bold text-selected-ink">
-          Your demo workspace is open.
+          Your private workspace is ready.
         </p>
       )}
       <div className="mb-7 grid grid-cols-2 gap-3 xl:grid-cols-4">
@@ -439,6 +463,9 @@ export function Dashboard() {
             <p className={`mt-3 ${quiet}`}>Case activity will appear here.</p>
           )}
         </section>
+        <div className="xl:col-span-2">
+          <RealtimeUpdates />
+        </div>
       </div>
     </main>
   );
@@ -584,10 +611,11 @@ export function CreateCase() {
   const [step, setStep] = useState(0);
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
   const navigate = useNavigate();
   const titleRef = useRef(null);
 
-  function submit(e) {
+  async function submit(e) {
     e.preventDefault();
     setError('');
     if (!details.title.trim() || !details.description.trim() || !details.category) {
@@ -599,8 +627,15 @@ export function CreateCase() {
       requestAnimationFrame(() => titleRef.current?.focus());
       return;
     }
-    const id = create({ ...details, title: details.title.trim(), description: details.description.trim() });
-    navigate(`/app/cases/${id}`, { state: { created: true } });
+    setBusy(true);
+    try {
+      const id = await create({ ...details, title: details.title.trim(), description: details.description.trim() });
+      navigate(`/app/cases/${id}`, { state: { created: true } });
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
@@ -712,8 +747,8 @@ export function CreateCase() {
           >
             Save Draft
           </button>
-          <button type="submit" className={mainButton}>
-            {step === 2 ? 'Confirm Case Creation' : 'Continue'} <ArrowRight size={16} />
+          <button type="submit" disabled={busy} className={mainButton}>
+            {busy ? 'Saving Case…' : step === 2 ? 'Confirm Case Creation' : 'Continue'} <ArrowRight size={16} />
           </button>
         </div>
       </form>
@@ -730,7 +765,7 @@ export function Workspace() {
 
   if (!c || !current) {
     return (
-      <Empty title={c ? 'Case view not found' : 'Case not found in this session'} text="The case may be from a previous demo session.">
+      <Empty title={c ? 'Case view not found' : 'Case not found in your account'} text="The case may have been deleted or belongs to another account.">
         <Link className={altButton} to="/app/cases">
           View My Cases
         </Link>
@@ -846,7 +881,7 @@ export function Workspace() {
 }
 
 function CaseEvidence({ c }) {
-  const { update } = useStore();
+  const { uploadEvidence } = useStore();
   const [upload, setUpload] = useState(false);
   const [selection, setSelection] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -868,22 +903,19 @@ function CaseEvidence({ c }) {
     }
     setBusy(true);
     try {
-      const evidence = await Promise.all(
-        files.map(async (file) => ({
-          id: `EV-${newId()}`,
-          file,
-          category: String(data.get('category')),
-          description: String(data.get('description')),
-          eventTime: String(data.get('time')),
-          digest: await hash(await file.arrayBuffer()),
-          uploaded: now(),
-        }))
-      );
-      update(c.id, (old) => ({ evidence: [...old.evidence, ...evidence] }), `${evidence.length} evidence file(s) added`);
+      const digests = await Promise.all(files.map(async (file) => hash(await file.arrayBuffer())));
+      const evidence = await uploadEvidence(c.id, files, {
+        category: String(data.get('category')),
+        description: String(data.get('description')),
+        eventTime: String(data.get('time')),
+      });
+      if (evidence.some((entry, index) => entry.digest !== digests[index])) {
+        throw new Error('The uploaded file did not match its locally calculated SHA-256 digest.');
+      }
       setUpload(false);
       setNotice(`${evidence.length} file${evidence.length === 1 ? '' : 's'} added and hashed.`);
-    } catch {
-      setError('The digest could not be calculated. Try again in a secure browser context.');
+    } catch (err) {
+      setError(err.message || 'The digest could not be calculated. Try again in a secure browser context.');
     } finally {
       setBusy(false);
     }
@@ -914,7 +946,7 @@ function CaseEvidence({ c }) {
       {upload && (
         <Modal name="Upload Evidence" close={() => { if (!busy) setUpload(false); }}>
           <form className="grid gap-4" onSubmit={save}>
-            <p className={quiet}>Use sample files only. Original bytes are kept in this tab and a SHA-256 digest is calculated locally.</p>
+            <p className={quiet}>Files are stored with your private account. SHA-256 is calculated locally and again by the server after upload.</p>
             <Field label="Files">
               <input name="files" required multiple type="file" disabled={busy} className={inputCls} />
             </Field>
@@ -971,29 +1003,42 @@ function EvidenceRow({ e, c, open }) {
 }
 
 function EvidenceDetail({ e, c, close }) {
-  const { update } = useStore();
+  const { updateEvidence } = useStore();
   const [test, setTest] = useState('');
   const [verifying, setVerifying] = useState(false);
   const [preview, setPreview] = useState('');
   const [failed, setFailed] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [operationError, setOperationError] = useState('');
   const picture = /^(image\/(png|jpeg|webp|gif|avif))$/.test(e.file.type);
 
   useEffect(() => {
     if (!picture) return undefined;
-    const url = URL.createObjectURL(e.file);
-    setPreview(url);
-    return () => URL.revokeObjectURL(url);
-  }, [e.file, picture]);
+    let active = true;
+    let url = '';
+    fetchFile(`/evidence/${e.id}/content`)
+      .then((blob) => {
+        if (!active) return;
+        url = URL.createObjectURL(blob);
+        setPreview(url);
+      })
+      .catch(() => {
+        if (active) setFailed(true);
+      });
+    return () => {
+      active = false;
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [e.id, picture]);
 
   async function verify() {
     setVerifying(true);
+    setOperationError('');
     try {
-      const matches = (await hash(await e.file.arrayBuffer())) === e.digest;
-      setTest(matches ? 'Matches the recorded digest.' : 'Does not match the recorded digest.');
-      update(c.id, () => ({}), `Integrity check ${matches ? 'matched' : 'did not match'} (${e.id})`);
-    } catch {
-      setTest('Could not check the file in this browser.');
+      const result = await apiRequest(`/evidence/${e.id}/integrity`);
+      setTest(result.matched ? 'Matches the recorded digest.' : 'Does not match the recorded digest.');
+    } catch (err) {
+      setOperationError(err.message);
     } finally {
       setVerifying(false);
     }
@@ -1031,15 +1076,20 @@ function EvidenceDetail({ e, c, close }) {
         <button
           type="button"
           className={altButton}
-          onClick={() => {
-            download(e.file, e.file.name);
-            update(c.id, () => ({}), `Original downloaded (${e.id})`);
+          onClick={async () => {
+            setOperationError('');
+            try {
+              await downloadFile(`/evidence/${e.id}/download`, e.file.name);
+            } catch (err) {
+              setOperationError(err.message);
+            }
           }}
         >
           <ArrowDownToLine size={17} />
           Download Original
         </button>
       </div>
+      {operationError && <p role="alert" className="mt-3 font-bold text-danger">{operationError}</p>}
       {test && (
         <p role="status" className={`mt-2 font-bold ${quiet}`}>
           {test}
@@ -1047,19 +1097,19 @@ function EvidenceDetail({ e, c, close }) {
       )}
       <form
         className="mt-5 grid gap-3 border-t border-line pt-4"
-        onSubmit={(ev) => {
+        onSubmit={async (ev) => {
           ev.preventDefault();
           const data = new FormData(ev.currentTarget);
-          update(
-            c.id,
-            (old) => ({
-              evidence: old.evidence.map((f) =>
-                f.id === e.id ? { ...f, category: String(data.get('category')), description: String(data.get('description')) } : f
-              ),
-            }),
-            `Evidence details updated (${e.id})`
-          );
-          setSaved(true);
+          setOperationError('');
+          try {
+            await updateEvidence(e.id, {
+              category: String(data.get('category')),
+              description: String(data.get('description')),
+            });
+            setSaved(true);
+          } catch (err) {
+            setOperationError(err.message);
+          }
         }}
       >
         <Field label="Category">
@@ -1184,7 +1234,7 @@ function Timeline({ c }) {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState('');
 
-  function add(e) {
+  async function add(e) {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
     const title = String(data.get('title')).trim();
@@ -1193,7 +1243,7 @@ function Timeline({ c }) {
       setError('Enter a title for this event.');
       return;
     }
-    update(
+    const saved = await update(
       c.id,
       (old) => ({
         timeline: [
@@ -1212,7 +1262,8 @@ function Timeline({ c }) {
       }),
       'Timeline event added'
     );
-    setOpen(false);
+    if (saved) setOpen(false);
+    else setError('The timeline event could not be saved. Try again.');
   }
 
   return (
@@ -1307,10 +1358,9 @@ function Notes({ c }) {
   return (
     <form
       className={`${card} grid gap-3`}
-      onSubmit={(e) => {
+      onSubmit={async (e) => {
         e.preventDefault();
-        update(c.id, () => ({ notes }), 'Case notes updated');
-        setSaved(true);
+        setSaved(await update(c.id, () => ({ notes }), 'Case notes updated'));
       }}
     >
       <Field label="Case Notes">
@@ -1472,11 +1522,15 @@ export function Threat() {
             {cases.length ? (
               <form
                 className="flex flex-wrap items-end gap-3"
-                onSubmit={(e) => {
+                onSubmit={async (e) => {
                   e.preventDefault();
                   if (!cases.some((c) => c.id === target)) return;
-                  update(target, (c) => ({ findings: [...c.findings, finding] }), 'Threat analysis attached');
-                  setNotice('Findings attached to the selected case.');
+                  const saved = await update(
+                    target,
+                    (c) => ({ findings: [...c.findings, finding] }),
+                    'Threat analysis attached'
+                  );
+                  if (saved) setNotice('Findings attached to the selected case.');
                 }}
               >
                 <div className="min-w-0 grow">
@@ -1659,7 +1713,7 @@ export function Audit() {
       <Title
         label="Workspace / Audit"
         title="Audit History"
-        description="Review recorded actions and their SHA-256 chain links. This local audit history is not tamper-proof."
+        description="Review recorded actions and their SHA-256 chain links. The audit history is not tamper-proof."
       />
       {audit.length ? (
         <div className="grid gap-3 lg:overflow-x-auto">
@@ -1707,30 +1761,33 @@ export function Audit() {
 
 export function Settings() {
   const { profile, setProfile, compact, setCompact, reset } = useStore();
+  const { logout } = useAuth();
   const navigate = useNavigate();
   const { appearance, setAppearance } = useTheme();
   const [notice, setNotice] = useState('');
   const [confirm, setConfirm] = useState(null);
+  const [operationError, setOperationError] = useState('');
 
   return (
     <main>
-      <Title label="Workspace / Account" title="Settings" description="Manage your local demo profile and preferences." />
+      <Title label="Workspace / Account" title="Settings" description="Manage your account and workspace preferences." />
       <div className="grid gap-4">
         <form
           className={`${card} grid gap-3`}
-          onSubmit={(e) => {
+          onSubmit={async (e) => {
             e.preventDefault();
             const data = new FormData(e.currentTarget);
-            setProfile({ name: String(data.get('name')).trim(), email: String(data.get('email')).trim() });
-            setNotice('Demo profile saved in this tab.');
+            setNotice('');
+            const saved = await setProfile({ name: String(data.get('name')).trim() });
+            if (saved) setNotice('Account name updated.');
           }}
         >
           <h2 className="text-xl font-extrabold">Profile Information</h2>
           <Field label="Full Name">
-            <input className={inputCls} name="name" defaultValue={profile.name} maxLength={80} />
+            <input className={inputCls} name="name" defaultValue={profile.name} minLength={2} maxLength={80} required />
           </Field>
           <Field label="Email Address">
-            <input className={inputCls} name="email" type="email" defaultValue={profile.email} />
+            <input className={inputCls} name="email" type="email" value={profile.email} readOnly />
           </Field>
           <button type="submit" className={`${mainButton} w-fit`}>
             <Check size={16} /> Save Profile
@@ -1763,45 +1820,56 @@ export function Settings() {
         <section className={card}>
           <h2 className="text-xl font-extrabold">Change Password</h2>
           <p className={`mt-2 ${quiet}`}>
-            There is no saved password in the frontend demo. Password changes and recovery require a connected account service.
+            Password changes and recovery are not available yet. Keep your account password secure.
           </p>
           <Link className={`${altButton} mt-3`} to="/auth/reset">
-            View Reset Password Screen
+            Password recovery information
           </Link>
         </section>
 
         <section className={card}>
-          <h2 className="text-xl font-extrabold">Privacy and Session Reset</h2>
+          <h2 className="text-xl font-extrabold">Privacy and Workspace Data</h2>
           <p className={`mt-2 ${quiet}`}>
-            Case records and files are held in this tab only. Resetting or logging out clears them. Your appearance choice and saved downloads are kept.
+            Case records, audit history, and original evidence files are stored in your account. Logging out does not delete saved data.
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
             <Link className={altButton} to="/privacy">
               Privacy Information
             </Link>
-            <button type="button" className={altButton} onClick={() => setConfirm('reset')}>
-              Reset Demo Session
+            <button type="button" className={altButton} onClick={() => { setOperationError(''); setConfirm('reset'); }}>
+              Delete All Workspace Data
             </button>
-            <button type="button" className={altButton} onClick={() => setConfirm('logout')}>
+            <button type="button" className={altButton} onClick={() => { setOperationError(''); setConfirm('logout'); }}>
               <LogOut size={16} /> Logout
             </button>
           </div>
         </section>
       </div>
       {confirm && (
-        <Modal name={confirm === 'logout' ? 'Log out and clear the session?' : 'Reset this demo session?'} close={() => setConfirm(null)}>
-          <p className={quiet}>All cases, files, profile details and audit events in this tab will be cleared. This cannot be undone.</p>
+        <Modal name={confirm === 'logout' ? 'Log out of your account?' : 'Delete all workspace data?'} close={() => setConfirm(null)}>
+          <p className={quiet}>
+            {confirm === 'logout'
+              ? 'Your saved cases and files stay on your account and will be available after you sign in again.'
+              : 'This permanently deletes all of your cases, original evidence files, timeline events, findings, and audit history. This cannot be undone.'}
+          </p>
+          {operationError && <p role="alert" className="mt-3 font-bold text-danger">{operationError}</p>}
           <div className="mt-4 flex flex-wrap gap-2">
             <button
               type="button"
               className={mainButton}
-              onClick={() => {
-                reset();
-                navigate(confirm === 'logout' ? '/' : '/app');
-                setConfirm(null);
+              onClick={async () => {
+                setOperationError('');
+                try {
+                  if (confirm === 'logout') await logout();
+                  else await reset();
+                  navigate(confirm === 'logout' ? '/' : '/app');
+                  setConfirm(null);
+                } catch (err) {
+                  setOperationError(err.message);
+                }
               }}
             >
-              Clear Session
+              {confirm === 'logout' ? 'Log Out' : 'Delete All Data'}
             </button>
             <button type="button" className={altButton} onClick={() => setConfirm(null)}>
               Cancel

@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom';
+import { RealtimeProvider } from '@neon/realtime-react';
 import Lenis from 'lenis';
 import { Auth, Help, Home, PublicLayout } from './Public';
 import { CybercrimeDirectory, CybercrimeReport } from './Cybercrimes';
@@ -7,6 +8,8 @@ import { Audit, Cases, CreateCase, Dashboard, EvidenceVault, Reports, Settings, 
 import { StoreProvider } from './case-data';
 import { ThemeProvider } from './theme';
 import { LanguageProvider } from './language';
+import { AuthProvider } from './context/AuthContext';
+import { realtimeClient } from './lib/realtime-client';
 
 const router = createBrowserRouter([
   {
@@ -66,12 +69,20 @@ export default function App() {
   }, []);
 
   return (
-    <LanguageProvider>
-      <ThemeProvider>
-        <StoreProvider>
-          <RouterProvider router={router} />
-        </StoreProvider>
-      </ThemeProvider>
-    </LanguageProvider>
+    <AuthProvider>
+      <LanguageProvider>
+        <ThemeProvider>
+          <StoreProvider>
+            {realtimeClient ? (
+              <RealtimeProvider client={realtimeClient}>
+                <RouterProvider router={router} />
+              </RealtimeProvider>
+            ) : (
+              <RouterProvider router={router} />
+            )}
+          </StoreProvider>
+        </ThemeProvider>
+      </LanguageProvider>
+    </AuthProvider>
   );
 }
