@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Download, ShieldCheck, Trash2, Upload } from 'lucide-react';
-import { apiRequest, downloadFile } from '../../lib/api';
+import { apiRequest, downloadFile, sha256File, verifyUploadDigests } from '../../lib/api';
 import { EVIDENCE_CATEGORIES, formatBytes, formatCategory, formatDateTime } from '../../lib/format';
 import ConfirmDialog from '../ConfirmDialog';
 import EmptyState from '../EmptyState';
@@ -30,16 +30,19 @@ export default function EvidenceTab({ caseId, items, onReload }) {
     setError('');
     setMessage('');
     try {
+      const digest = await sha256File(file);
       const fd = new FormData();
       fd.append('file', file);
+      fd.append('sha256_hashes', digest);
       fd.append('category', category);
       fd.append('description', description);
       if (eventTimestamp) fd.append('event_timestamp', eventTimestamp);
 
-      const created = await apiRequest(`/cases/${caseId}/evidence`, {
+      const response = await apiRequest(`/cases/${caseId}/evidence`, {
         method: 'POST',
         body: fd,
       });
+      const [created] = verifyUploadDigests(response, [digest]);
       setMessage(`Stored ${created.evidence_code} (${created.original_filename}) with SHA-256 recorded.`);
       setFile(null);
       setDescription('');
@@ -164,7 +167,7 @@ export default function EvidenceTab({ caseId, items, onReload }) {
               <span>{uploading ? 'Uploading & hashing...' : 'Upload evidence'}</span>
             </button>
             <span className="text-xs text-muted">
-              Files are validated by content signature, assigned a random server name, and never sent to third-party APIs.
+              SHA-256 is calculated in your browser and independently verified by the server. Evidence is never sent to third-party APIs.
             </span>
           </div>
         </form>

@@ -44,10 +44,12 @@ function PrivacyBody() {
             What SHA-256 hashes do — and do not — prove
           </h2>
           <p className="text-sm" style={{ lineHeight: 1.65 }}>
-            When a file is uploaded, SCAMTRACE calculates its SHA-256 digest and
-            stores it with the record. Later, the integrity check recalculates
-            that digest from disk. A matching hash indicates the stored file
-            matches the previously recorded bytes. It does <strong>not</strong>{" "}
+            Before upload, your browser calculates the file's SHA-256 digest.
+            The server independently hashes the received bytes and rejects an
+            upload if the digests differ, then stores the verified digest with
+            the record. Later, the integrity check recalculates that digest
+            from storage. A matching hash indicates the stored file matches
+            the previously recorded bytes. It does <strong>not</strong>{" "}
             prove the file was genuine before upload, does not verify the
             truthfulness of the content, and is <strong>not</strong> a digital
             signature.
